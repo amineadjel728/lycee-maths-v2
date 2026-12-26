@@ -1,23 +1,45 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
-import { ThemeProvider } from "next-themes";
+import {
+  Amiri,
+  Cormorant_Garamond,
+  IBM_Plex_Sans_Arabic,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import "./globals.css";
 
-const defaultUrl = process.env.VERCEL_URL
-  ? `https://${process.env.VERCEL_URL}`
-  : "http://localhost:3000";
+const serifFr = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-serif-fr",
+  display: "swap",
+});
+
+const sansFr = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans-fr",
+  display: "swap",
+});
+
+const serifAr = Amiri({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "700"],
+  variable: "--font-serif-ar",
+  display: "swap",
+});
+
+const sansAr = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans-ar",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  metadataBase: new URL(defaultUrl),
-  title: "Next.js and Supabase Starter Kit",
-  description: "The fastest way to build apps with Next.js and Supabase",
+  title: "Lycée Régional des Mathématiques Sadek Hamani — Constantine",
+  description:
+    "Pôle régional d'excellence en mathématiques de l'Est et du Sud-Est algérien, Cité Daksi Abdeslam, Constantine.",
 };
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  display: "swap",
-  subsets: ["latin"],
-});
 
 export default function RootLayout({
   children,
@@ -25,16 +47,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.className} antialiased`}>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          {children}
-        </ThemeProvider>
+    <html
+      lang="fr"
+      suppressHydrationWarning
+      className={`${serifFr.variable} ${sansFr.variable} ${serifAr.variable} ${sansAr.variable} scroll-smooth`}
+    >
+      <body className="bg-[#F7F4EC] text-[#0B192C] antialiased">
+        {children}
       </body>
     </html>
   );
