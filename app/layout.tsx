@@ -6,6 +6,8 @@ import {
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import "./globals.css";
+import "./animations.css";
+
 
 const serifFr = Cormorant_Garamond({
   subsets: ["latin"],

@@ -1,0 +1,170 @@
+/* ==========================================================================
+   ANIMATIONS SIGNATURE — LYCÉE DES MATHÉMATIQUES CONSTANTINE
+   ========================================================================== */
+
+@keyframes driftKhatam {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-72px, -72px, 0);
+  }
+}
+
+@keyframes floatMathA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+    opacity: 0.16;
+  }
+  50% {
+    transform: translate3d(10px, -22px, 0) rotate(5deg);
+    opacity: 0.34;
+  }
+}
+
+@keyframes floatMathB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(4deg);
+    opacity: 0.14;
+  }
+  50% {
+    transform: translate3d(-12px, 18px, 0) rotate(-5deg);
+    opacity: 0.3;
+  }
+}
+
+@keyframes ambientPulse {
+  0%,
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 0.28;
+  }
+  50% {
+    transform: scale(1.12) translate3d(14px, -10px, 0);
+    opacity: 0.44;
+  }
+}
+
+@keyframes drawLine {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes flowSignal {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes beaconWave {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+@keyframes slowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-drift-khatam {
+  animation: driftKhatam 28s linear infinite;
+}
+
+.animate-float-a {
+  animation: floatMathA 9s ease-in-out infinite;
+}
+
+.animate-float-b {
+  animation: floatMathB 11.5s ease-in-out infinite;
+}
+
+.animate-ambient-orb {
+  animation: ambientPulse 12s ease-in-out infinite;
+}
+
+.animate-draw-cable {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: drawLine 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-flow-arc {
+  stroke-dasharray: 6 10;
+  animation: flowSignal 2.6s linear infinite;
+}
+
+.animate-beacon-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: beaconWave 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-slow-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: slowSpin 48s linear infinite;
+}
+
+.btn-prestige-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-prestige-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.32),
+    transparent
+  );
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.btn-prestige-shimmer:hover::after {
+  animation: shimmerSweep 0.85s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-drift-khatam,
+  .animate-float-a,
+  .animate-float-b,
+  .animate-ambient-orb,
+  .animate-flow-arc,
+  .animate-beacon-wave,
+  .animate-slow-spin {
+    animation: none !important;
+  }
+}
