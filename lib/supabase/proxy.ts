@@ -58,6 +58,7 @@ if (
   url.pathname = "/login";
   return NextResponse.redirect(url);
 }
+!request.nextUrl.pathname.startsWith("/histoire") &&
 
 
   // IMPORTANT: You *must* return the supabaseResponse object as it is.
