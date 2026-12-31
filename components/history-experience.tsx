@@ -441,7 +441,7 @@ function ScrollyActSection({
   const isRtl = locale === "ar";
   const isLight = Boolean(act.isLightFinale);
   const sectionRef = useRef<HTMLElement | null>(null);
-  const stepRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const stepRefs = useRef<Array<HTMLElement | null>>([]);
   const [actProgress, setActProgress] = useState(0);
   const [activeStepIndex, setActiveStepIndex] = useState(0);
 
