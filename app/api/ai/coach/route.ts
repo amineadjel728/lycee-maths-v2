@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { generateGeminiReply } from "@/lib/gemini";
 
 type ChatMessage = {
   role: "user" | "assistant";
@@ -42,7 +43,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Clé GEMINI_API_KEY absente dans Vercel (Settings > Environment Variables).",
+            "Clé GEMINI_API_KEY absente dans Vercel (Settings - Environment Variables).",
         },
         { status: 500 }
       );
@@ -102,7 +103,6 @@ export async function POST(request: Request) {
         ? (body.errorCategory as ErrorCategory)
         : "methode";
 
-    // Contexte pédagogique : chapitre + consignes IA du professeur
     let chapterLabel = "Mathématiques (programme 1AS–3AS Algérie)";
     if (chapterId) {
       const { data: chap } = await supabase
@@ -131,7 +131,6 @@ export async function POST(request: Request) {
       }
     }
 
-    // Chargement éventuel de l'historique privé de la session
     let existingMessages: ChatMessage[] = [];
     let sessionId: string | null =
       typeof body.sessionId === "string" && body.sessionId.length > 0
@@ -175,53 +174,23 @@ export async function POST(request: Request) {
       .filter(Boolean)
       .join("\n");
 
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
-        apiKey
-      )}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: systemPrompt }],
-          },
-          contents: updatedHistory.map((m) => ({
-            role: m.role === "assistant" ? "model" : "user",
-            parts: [{ text: m.content }],
-          })),
-          generationConfig: {
-            temperature: 0.45,
-            maxOutputTokens: 600,
-          },
-        }),
-      }
-    );
+    const aiRes = await generateGeminiReply({
+      apiKey,
+      systemPrompt,
+      contents: updatedHistory.map((m) => ({
+        role: m.role === "assistant" ? "model" : "user",
+        text: m.content,
+      })),
+      temperature: 0.45,
+      maxOutputTokens: 1200,
+    });
 
-    if (!geminiRes.ok) {
-      const errText = await geminiRes.text();
-      console.error("Gemini Coach error:", errText);
-      return NextResponse.json(
-        {
-          error:
-            "Le service IA est temporairement indisponible. Vérifiez la clé GEMINI_API_KEY sur Vercel.",
-        },
-        { status: 502 }
-      );
+    if (!aiRes.ok) {
+      return NextResponse.json({ error: aiRes.error }, { status: 502 });
     }
 
-    const geminiJson = (await geminiRes.json()) as {
-      candidates?: Array<{
-        content?: { parts?: Array<{ text?: string }> };
-      }>;
-    };
-
     const reply =
-      geminiJson.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text ?? "")
-        .join("")
-        .trim() ||
+      aiRes.text ||
       (locale === "ar"
         ? "هل يمكنك توضيح الخطوة التي توقفت عندها حتى نراجعها معاً؟"
         : "Peux-tu me montrer la première étape que tu as essayée pour qu'on avance ensemble ?");
@@ -231,7 +200,6 @@ export async function POST(request: Request) {
       { role: "assistant", content: reply },
     ];
 
-    // Sauvegarde dans le sanctuaire privé (ai_coach_sessions) -> alimente le Radar anonymisé prof
     if (sessionId) {
       await supabase
         .from("ai_coach_sessions")

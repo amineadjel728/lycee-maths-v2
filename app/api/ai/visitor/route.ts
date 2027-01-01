@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { generateGeminiReply } from "@/lib/gemini";
 
 export async function POST(request: Request) {
   try {
@@ -8,7 +9,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Clé GEMINI_API_KEY non configurée dans Vercel (Settings > Environment Variables).",
+            "Clé GEMINI_API_KEY non configurée dans Vercel (Settings - Environment Variables).",
         },
         { status: 500 }
       );
@@ -29,7 +30,6 @@ export async function POST(request: Request) {
 
     const locale = body.locale === "ar" ? "ar" : "fr";
 
-    // Récupération en direct des documents officiels et annonces publiques Supabase
     const supabase = await createClient();
     const [docsRes, annRes] = await Promise.all([
       supabase
@@ -75,52 +75,20 @@ export async function POST(request: Request) {
       knowledgeBase,
     ].join("\n");
 
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
-        apiKey
-      )}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: systemPrompt }],
-          },
-          contents: [
-            {
-              role: "user",
-              parts: [{ text: question }],
-            },
-          ],
-          generationConfig: {
-            temperature: 0.25,
-            maxOutputTokens: 450,
-          },
-        }),
-      }
-    );
+    const aiRes = await generateGeminiReply({
+      apiKey,
+      systemPrompt,
+      contents: [{ role: "user", text: question }],
+      temperature: 0.25,
+      maxOutputTokens: 900,
+    });
 
-    if (!geminiRes.ok) {
-      const errText = await geminiRes.text();
-      console.error("Gemini Visitor error:", errText);
-      return NextResponse.json(
-        { error: "Assistant temporairement indisponible. Réessayez dans un instant." },
-        { status: 502 }
-      );
+    if (!aiRes.ok) {
+      return NextResponse.json({ error: aiRes.error }, { status: 502 });
     }
 
-    const geminiJson = (await geminiRes.json()) as {
-      candidates?: Array<{
-        content?: { parts?: Array<{ text?: string }> };
-      }>;
-    };
-
     const answer =
-      geminiJson.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text ?? "")
-        .join("")
-        .trim() ||
+      aiRes.text ||
       (locale === "ar"
         ? "يرجى التواصل مع أمانة الثانوية للحصول على تفاصيل إضافية."
         : "Veuillez contacter le secrétariat du lycée pour obtenir cette précision.");
