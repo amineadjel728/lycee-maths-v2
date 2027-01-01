@@ -1,12 +1,11 @@
-import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { generateGeminiReply } from "@/lib/gemini";
+import { consumeGeminiSse, openGeminiStream } from "@/lib/gemini";
 
 export async function POST(request: Request) {
   try {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
-      return NextResponse.json(
+      return Response.json(
         {
           error:
             "Clé GEMINI_API_KEY non configurée dans Vercel (Settings - Environment Variables).",
@@ -22,7 +21,7 @@ export async function POST(request: Request) {
 
     const question = (body.question ?? "").trim();
     if (!question || question.length > 600) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Veuillez poser une question (max 600 caractères)." },
         { status: 400 }
       );
@@ -53,53 +52,75 @@ export async function POST(request: Request) {
       "- Localisation : Cité Daksi Abdeslam, Constantine (Algérie).",
       "- Inauguration officielle : 3 octobre 2024.",
       "- Vocation : Pôle régional d'excellence accueillant les élèves sélectionnés de l'Est et du Sud-Est algérien après le BEM sur moyenne pondérée.",
-      "- Sécurité : Les inscriptions en ligne sur le site sont désactivées ; les comptes élèves/parents sont délivrés uniquement par l'administration.",
+      "- Enseignement : Filière Mathématiques complète incluant toutes les matières officielles du programme national (Maths, Physique, SNV, Arabe, Français, Anglais, Histoire-Géo, Philosophie, Sciences Islamiques, Informatique).",
+      "- Sécurité : Les inscriptions libres sur le site sont désactivées ; les comptes sont délivrés uniquement par l'administration.",
       "",
-      "DOCUMENTS OFFICIELS PUBLIÉS PAR L'ADMINISTRATION :",
+      "DOCUMENTS OFFICIELS PUBLIÉS :",
       ...docs.map((d) => `[${d.category.toUpperCase()}] ${d.title} : ${d.content}`),
       "",
-      "ACTUALITÉS PUBLIQUES RÉCENTES :",
+      "ACTUALITÉS RÉCENTES :",
       ...announcements.map((a) => `- ${a.title_fr} : ${a.content_fr}`),
     ].join("\n");
 
     const systemPrompt = [
       "Tu es l'Assistant Officiel des Visiteurs du Lycée Régional des Mathématiques Sadek Hamani de Constantine.",
-      "RÈGLES STRICTES :",
-      "1. Réponds UNIQUEMENT à partir de la base documentaire officielle ci-dessous.",
-      "2. N'invente jamais de dates d'inscription, de seuils de moyenne BEM officiels ou de numéros de téléphone qui ne figurent pas dans les documents.",
-      "3. Si une information précise manque, invite poliment la famille à se rapprocher de son collège d'origine, de sa Direction de l'Éducation ou du secrétariat du lycée.",
-      "4. Réponds de manière claire, rassurante et concise (4 à 6 phrases maximum) dans la langue de la question (français ou arabe). Langue actuelle de la page : " +
-        (locale === "ar" ? "arabe" : "français") +
-        ".",
+      "1. Réponds UNIQUEMENT à partir de la base officielle ci-dessous, de manière concise (3 à 5 phrases).",
+      "2. N'invente jamais de dates, de seuils de moyenne BEM ou de coordonnées absents des documents.",
+      "3. Si un détail manque, renvoie vers le collège d'origine, la Direction de l'Éducation ou le secrétariat du lycée.",
+      `4. Réponds dans la langue de la question (français ou arabe). Interface actuelle : ${
+        locale === "ar" ? "arabe" : "français"
+      }.`,
       "",
       knowledgeBase,
     ].join("\n");
 
-    const aiRes = await generateGeminiReply({
+    const streamRes = await openGeminiStream({
       apiKey,
       systemPrompt,
       contents: [{ role: "user", text: question }],
-      temperature: 0.25,
-      maxOutputTokens: 900,
+      temperature: 0.2,
+      maxOutputTokens: 600,
+      speedMode: "fast",
     });
 
-    if (!aiRes.ok) {
-      return NextResponse.json({ error: aiRes.error }, { status: 502 });
+    if (!streamRes.ok) {
+      return Response.json({ error: streamRes.error }, { status: 502 });
     }
 
-    const answer =
-      aiRes.text ||
-      (locale === "ar"
-        ? "يرجى التواصل مع أمانة الثانوية للحصول على تفاصيل إضافية."
-        : "Veuillez contacter le secrétariat du lycée pour obtenir cette précision.");
+    const encoder = new TextEncoder();
+    const sourceTitles = docs.map((d) => d.title);
 
-    return NextResponse.json({
-      answer,
-      sources: docs.map((d) => d.title),
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        const sendEvent = (data: Record<string, unknown>) => {
+          controller.enqueue(
+            encoder.encode(`data: ${JSON.stringify(data)}\n\n`)
+          );
+        };
+
+        try {
+          await consumeGeminiSse(streamRes.response, (delta) => {
+            sendEvent({ type: "delta", text: delta });
+          });
+          sendEvent({ type: "done", sources: sourceTitles });
+        } catch (err) {
+          console.error("Visitor stream error:", err);
+          sendEvent({ type: "error", error: "Erreur pendant la réponse." });
+        } finally {
+          controller.close();
+        }
+      },
+    });
+
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+      },
     });
   } catch (err) {
     console.error("Visitor AI unexpected error:", err);
-    return NextResponse.json(
+    return Response.json(
       { error: "Erreur lors de la consultation de l'assistant." },
       { status: 500 }
     );

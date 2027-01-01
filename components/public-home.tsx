@@ -1,5 +1,6 @@
 "use client";
 
+import FloatingVisitorAi from "@/components/floating-visitor-ai";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -1235,6 +1236,7 @@ export default function PublicHome() {
           </div>
         </div>
       )}
+      <FloatingVisitorAi locale={locale} />
     </div>
   );
 }

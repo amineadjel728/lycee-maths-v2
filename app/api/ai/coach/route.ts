@@ -1,11 +1,12 @@
-import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { generateGeminiReply } from "@/lib/gemini";
+import { consumeGeminiSse, openGeminiStream } from "@/lib/gemini";
 
 type ChatMessage = {
   role: "user" | "assistant";
   content: string;
 };
+
+type AiMode = "socratic" | "sheet" | "quiz" | "method";
 
 type ErrorCategory =
   | "calcul"
@@ -13,6 +14,8 @@ type ErrorCategory =
   | "theoreme"
   | "redaction"
   | "comprehension";
+
+const VALID_MODES = new Set<AiMode>(["socratic", "sheet", "quiz", "method"]);
 
 const VALID_CATEGORIES = new Set<ErrorCategory>([
   "calcul",
@@ -33,14 +36,52 @@ function normalizeMessages(raw: unknown): ChatMessage[] {
           (item as ChatMessage).role === "assistant") &&
         typeof (item as ChatMessage).content === "string"
     )
-    .slice(-16);
+    .slice(-14);
+}
+
+function buildModeInstructions(mode: AiMode, userRole: string): string {
+  if (mode === "sheet") {
+    return [
+      "MODE ACTIF : GÉNÉRATEUR DE FICHE DE RÉVISION COMPLÈTE.",
+      "Produis une fiche claire, structurée et prête à imprimer avec les sections suivantes :",
+      "1. Essentiel du cours (définitions ou idées clés en points concis)",
+      "2. Formules, théorèmes, dates ou notions indispensables",
+      "3. Méthode type d'examen (étapes pour réussir au devoir ou au Bac)",
+      "4. Pièges fréquents à éviter",
+      "5. 3 questions flash d'auto-évaluation (sans les réponses immédiates, pour que l'utilisateur se teste).",
+    ].join("\n");
+  }
+
+  if (mode === "quiz") {
+    return [
+      "MODE ACTIF : MINI-QUIZ D'ENTRAÎNEMENT PROGRESSIF.",
+      "Si l'utilisateur demande un quiz : propose exactement 3 questions progressives (facile, intermédiaire, niveau Bac) adaptées à la matière, sans donner les réponses tout de suite, et invite-le à répondre (ex. 1: ..., 2: ..., 3: ...).",
+      "Si l'utilisateur envoie ses réponses : corrige chaque réponse avec bienveillance, attribue un score sur 3, explique brièvement les points à corriger et propose un conseil ciblé.",
+    ].join("\n");
+  }
+
+  if (mode === "method") {
+    return [
+      "MODE ACTIF : MÉTHODOLOGIE & PLAN DE RÉVISION.",
+      userRole === "teacher"
+        ? "Aide l'enseignant à concevoir une progression pédagogique, un barème clair ou des exercices différenciés adaptés au programme algérien."
+        : "Propose une méthode de travail concrète et un mini-plan de révision réaliste (créneaux courts, étapes de rédaction ou de démonstration propres à la matière demandée).",
+    ].join("\n");
+  }
+
+  return [
+    "MODE ACTIF : COACH SOCRATIQUE (GUIDAGE SANS DONNER LA RÉPONSE).",
+    "1. Ne donne JAMAIS la solution finale ni la démonstration complète d'emblée, même si l'élève insiste.",
+    "2. Réponds de façon courte et claire (5 à 7 lignes max) : valide ce qui est juste, donne un indice précis et pose UNE seule question pour faire avancer l'élève.",
+    "3. Encourage la rigueur méthodologique propre à la matière (démonstration en sciences, analyse/argumentation en langues et humanités).",
+  ].join("\n");
 }
 
 export async function POST(request: Request) {
   try {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
-      return NextResponse.json(
+      return Response.json(
         {
           error:
             "Clé GEMINI_API_KEY absente dans Vercel (Settings - Environment Variables).",
@@ -56,7 +97,7 @@ export async function POST(request: Request) {
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Session expirée. Veuillez vous reconnecter." },
         { status: 401 }
       );
@@ -68,30 +109,38 @@ export async function POST(request: Request) {
       .eq("id", user.id)
       .maybeSingle();
 
-    if (!profile || profile.role !== "student") {
-      return NextResponse.json(
-        { error: "Le Coach IA socratique est strictement réservé aux élèves." },
-        { status: 403 }
-      );
+    if (!profile) {
+      return Response.json({ error: "Profil introuvable." }, { status: 403 });
     }
 
     const body = (await request.json()) as {
       message?: string;
+      mode?: string;
+      subjectName?: string;
+      level?: string;
       chapterId?: string | null;
       sessionId?: string | null;
       errorCategory?: string | null;
+      history?: ChatMessage[];
       locale?: "fr" | "ar";
     };
 
     const userMessage = (body.message ?? "").trim();
-    if (!userMessage || userMessage.length > 2000) {
-      return NextResponse.json(
-        { error: "Votre message doit contenir entre 1 et 2000 caractères." },
+    if (!userMessage || userMessage.length > 2500) {
+      return Response.json(
+        { error: "Votre demande doit contenir entre 1 et 2500 caractères." },
         { status: 400 }
       );
     }
 
     const locale = body.locale === "ar" ? "ar" : "fr";
+    const mode: AiMode =
+      body.mode && VALID_MODES.has(body.mode as AiMode)
+        ? (body.mode as AiMode)
+        : "socratic";
+
+    const subjectName = (body.subjectName ?? "Toutes matières").trim();
+    const level = (body.level ?? "3AS").trim();
     const chapterId =
       typeof body.chapterId === "string" && body.chapterId.length > 0
         ? body.chapterId
@@ -103,41 +152,16 @@ export async function POST(request: Request) {
         ? (body.errorCategory as ErrorCategory)
         : "methode";
 
-    let chapterLabel = "Mathématiques (programme 1AS–3AS Algérie)";
-    if (chapterId) {
-      const { data: chap } = await supabase
-        .from("chapters")
-        .select("title_fr, title_ar")
-        .eq("id", chapterId)
-        .maybeSingle();
-      if (chap) {
-        chapterLabel = `${chap.title_fr} / ${chap.title_ar}`;
-      }
-    }
+    const isStudent = profile.role === "student";
 
-    let teacherGuardrails = "";
-    if (profile.class_id) {
-      const { data: assessments } = await supabase
-        .from("assessments")
-        .select("title, teacher_ai_guardrail")
-        .eq("class_id", profile.class_id)
-        .not("teacher_ai_guardrail", "is", null)
-        .limit(3);
-
-      if (assessments && assessments.length > 0) {
-        teacherGuardrails = assessments
-          .map((a) => `- ${a.title} : ${a.teacher_ai_guardrail}`)
-          .join("\n");
-      }
-    }
-
-    let existingMessages: ChatMessage[] = [];
+    // Contexte historique (BDD pour les élèves, mémoire client pour les autres rôles)
+    let existingMessages: ChatMessage[] = normalizeMessages(body.history);
     let sessionId: string | null =
-      typeof body.sessionId === "string" && body.sessionId.length > 0
+      isStudent && typeof body.sessionId === "string" && body.sessionId.length > 0
         ? body.sessionId
         : null;
 
-    if (sessionId) {
+    if (isStudent && sessionId) {
       const { data: existingSession } = await supabase
         .from("ai_coach_sessions")
         .select("id, messages")
@@ -157,82 +181,138 @@ export async function POST(request: Request) {
       { role: "user", content: userMessage },
     ];
 
+    // Consignes éventuelles des professeurs (uniquement pour les élèves)
+    let teacherGuardrails = "";
+    if (isStudent && profile.class_id) {
+      const { data: assessments } = await supabase
+        .from("assessments")
+        .select("title, teacher_ai_guardrail")
+        .eq("class_id", profile.class_id)
+        .not("teacher_ai_guardrail", "is", null)
+        .limit(3);
+
+      if (assessments && assessments.length > 0) {
+        teacherGuardrails = assessments
+          .map((a) => `- ${a.title} : ${a.teacher_ai_guardrail}`)
+          .join("\n");
+      }
+    }
+
     const systemPrompt = [
-      "Tu es le Coach IA Socratique officiel du Lycée Régional des Mathématiques Sadek Hamani de Constantine (niveau lycée filière Mathématiques algérienne, 1AS à 3AS).",
-      "RÈGLES PÉDAGOGIQUES STRICTES :",
-      "1. Ne donne JAMAIS la réponse numérique finale ni la démonstration complète d'emblée, même si l'élève insiste.",
-      "2. Guide l'élève étape par étape avec une explication courte (max 5 à 7 lignes), un indice ciblé et UNE seule question précise pour le faire avancer par lui-même.",
-      "3. Valide ce qui est juste dans sa tentative, pointe gentiment la faille (calcul, méthode, théorème, rédaction ou compréhension) et encourage la rigueur du Baccalauréat.",
-      "4. Réponds dans la langue du message de l'élève (français ou arabe). Langue d'interface actuelle : " +
-        (locale === "ar" ? "arabe" : "français") +
-        ".",
-      `5. Chapitre actif : ${chapterLabel}. Type de difficulté signalé : ${errorCategory}.`,
+      "Tu es l'Assistant Pédagogique Polyvalent du Lycée Régional des Mathématiques Sadek Hamani de Constantine (programme officiel algérien 1AS, 2AS, 3AS — toutes matières : Mathématiques, Physique, SNV, Arabe, Français, Anglais, Histoire-Géographie, Philosophie, Sciences Islamiques, Informatique).",
+      `Matière ciblée : ${subjectName} | Niveau : ${level}.`,
+      `Rôle de l'utilisateur : ${profile.role}.`,
+      `Langue : réponds dans la langue du message de l'utilisateur (français ou arabe). Interface actuelle : ${
+        locale === "ar" ? "arabe" : "français"
+      }.`,
+      buildModeInstructions(mode, profile.role),
       teacherGuardrails
-        ? `6. Consignes prioritaires des enseignants de la classe à respecter absolument :\n${teacherGuardrails}`
+        ? `Consignes prioritaires des enseignants de la classe :\n${teacherGuardrails}`
         : "",
+      "Format : sois direct, lisible, sans blabla d'introduction inutile, avec des puces claires et des titres courts.",
     ]
       .filter(Boolean)
-      .join("\n");
+      .join("\n\n");
 
-    const aiRes = await generateGeminiReply({
+    const streamRes = await openGeminiStream({
       apiKey,
       systemPrompt,
       contents: updatedHistory.map((m) => ({
         role: m.role === "assistant" ? "model" : "user",
         text: m.content,
       })),
-      temperature: 0.45,
-      maxOutputTokens: 1200,
+      temperature: mode === "sheet" ? 0.35 : 0.45,
+      maxOutputTokens: mode === "sheet" ? 1800 : 1000,
+      speedMode: mode === "socratic" ? "fast" : "balanced",
     });
 
-    if (!aiRes.ok) {
-      return NextResponse.json({ error: aiRes.error }, { status: 502 });
+    if (!streamRes.ok) {
+      return Response.json({ error: streamRes.error }, { status: 502 });
     }
 
-    const reply =
-      aiRes.text ||
-      (locale === "ar"
-        ? "هل يمكنك توضيح الخطوة التي توقفت عندها حتى نراجعها معاً؟"
-        : "Peux-tu me montrer la première étape que tu as essayée pour qu'on avance ensemble ?");
+    const encoder = new TextEncoder();
 
-    const finalMessages: ChatMessage[] = [
-      ...updatedHistory,
-      { role: "assistant", content: reply },
-    ];
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        const sendEvent = (data: Record<string, unknown>) => {
+          controller.enqueue(
+            encoder.encode(`data: ${JSON.stringify(data)}\n\n`)
+          );
+        };
 
-    if (sessionId) {
-      await supabase
-        .from("ai_coach_sessions")
-        .update({
-          chapter_id: chapterId,
-          error_category: errorCategory,
-          messages: finalMessages,
-        })
-        .eq("id", sessionId)
-        .eq("student_id", user.id);
-    } else {
-      const { data: inserted } = await supabase
-        .from("ai_coach_sessions")
-        .insert({
-          student_id: user.id,
-          chapter_id: chapterId,
-          error_category: errorCategory,
-          messages: finalMessages,
-        })
-        .select("id")
-        .single();
-      if (inserted?.id) sessionId = inserted.id;
-    }
+        try {
+          const fullReply = await consumeGeminiSse(
+            streamRes.response,
+            (delta) => {
+              sendEvent({ type: "delta", text: delta });
+            }
+          );
 
-    return NextResponse.json({
-      reply,
-      sessionId,
-      messages: finalMessages,
+          const finalText =
+            fullReply.trim() ||
+            (locale === "ar"
+              ? "هل يمكنك توضيح طلبك أكثر حتى أساعدك بدقة؟"
+              : "Peux-tu préciser ta question ou le chapitre souhaité ?");
+
+          // Sauvegarde privée élève -> alimente automatiquement le Radar anonymisé
+          if (isStudent) {
+            const finalMessages: ChatMessage[] = [
+              ...updatedHistory,
+              { role: "assistant", content: finalText },
+            ];
+
+            if (sessionId) {
+              await supabase
+                .from("ai_coach_sessions")
+                .update({
+                  chapter_id: chapterId,
+                  error_category: errorCategory,
+                  messages: finalMessages,
+                })
+                .eq("id", sessionId)
+                .eq("student_id", user.id);
+            } else {
+              const { data: inserted } = await supabase
+                .from("ai_coach_sessions")
+                .insert({
+                  student_id: user.id,
+                  chapter_id: chapterId,
+                  error_category: errorCategory,
+                  messages: finalMessages,
+                })
+                .select("id")
+                .single();
+              if (inserted?.id) sessionId = inserted.id;
+            }
+          }
+
+          sendEvent({
+            type: "done",
+            sessionId,
+            model: streamRes.model,
+          });
+        } catch (err) {
+          console.error("Coach stream error:", err);
+          sendEvent({
+            type: "error",
+            error: "Interruption pendant la réponse IA.",
+          });
+        } finally {
+          controller.close();
+        }
+      },
+    });
+
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+      },
     });
   } catch (err) {
     console.error("Coach API unexpected error:", err);
-    return NextResponse.json(
-      { error: "Erreur interne du Coach IA." },
+    return Response.json(
+      { error: "Erreur interne du Studio IA." },
       { status: 500 }
     );
   }

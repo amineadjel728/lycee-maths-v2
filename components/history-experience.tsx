@@ -1,5 +1,7 @@
 "use client";
 
+import FloatingVisitorAi from "@/components/floating-visitor-ai";
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -884,6 +886,7 @@ export default function HistoryExperience() {
           </div>
         </div>
       </footer>
+      <FloatingVisitorAi locale={locale} />
     </div>
   );
 }

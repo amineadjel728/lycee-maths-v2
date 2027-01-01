@@ -8,9 +8,12 @@ type ListedModel = {
   supportedGenerationMethods?: string[];
 };
 
-let cachedModels: string[] | null = null;
+let cachedModels: Record<"fast" | "balanced", string[] | null> = {
+  fast: null,
+  balanced: null,
+};
 
-function scoreModel(rawName: string): number {
+function scoreModel(rawName: string, speedMode: "fast" | "balanced"): number {
   const name = rawName.replace(/^models\//, "").toLowerCase();
   if (!name.startsWith("gemini-")) return -1000;
 
@@ -27,30 +30,39 @@ function scoreModel(rawName: string): number {
     "deep-research",
     "aqa",
     "vision",
+    "thinking",
   ];
   if (blocked.some((word) => name.includes(word))) return -1000;
-
-  if (name === "gemini-flash-latest") return 1000;
 
   let score = 0;
   const versionMatch = name.match(/gemini-(\d+(?:\.\d+)?)/);
   if (versionMatch) {
-    score += parseFloat(versionMatch[1]) * 100;
+    score += parseFloat(versionMatch[1]) * 60;
   }
 
-  if (name.includes("flash")) score += 200;
-  if (name.includes("lite")) score -= 25;
-  if (name.includes("pro")) score += 20;
-  if (name.includes("preview")) score -= 10;
-  if (name.includes("exp")) score -= 30;
-  if (name.includes("latest")) score += 40;
+  // Toujours prioriser la rapidité des modèles Flash/Lite plutôt que Pro
+  if (name.includes("flash-lite")) {
+    score += speedMode === "fast" ? 360 : 300;
+  } else if (name.includes("flash")) {
+    score += speedMode === "fast" ? 310 : 340;
+  } else if (name.includes("pro")) {
+    score -= 120;
+  }
+
+  if (name.includes("latest")) score += 45;
+  if (name.includes("preview")) score -= 25;
+  if (name.includes("exp")) score -= 40;
 
   return score;
 }
 
-async function discoverModels(apiKey: string): Promise<string[]> {
-  if (cachedModels && cachedModels.length > 0) {
-    return cachedModels;
+async function discoverModels(
+  apiKey: string,
+  speedMode: "fast" | "balanced"
+): Promise<string[]> {
+  const cached = cachedModels[speedMode];
+  if (cached && cached.length > 0) {
+    return cached;
   }
 
   const res = await fetch(
@@ -76,7 +88,7 @@ async function discoverModels(apiKey: string): Promise<string[]> {
     )
     .map((m) => ({
       name: m.name.replace(/^models\//, ""),
-      score: scoreModel(m.name),
+      score: scoreModel(m.name, speedMode),
     }))
     .filter((m) => m.score > 0)
     .sort((a, b) => b.score - a.score)
@@ -84,68 +96,69 @@ async function discoverModels(apiKey: string): Promise<string[]> {
     .slice(0, 4);
 
   if (ranked.length > 0) {
-    cachedModels = ranked;
+    cachedModels[speedMode] = ranked;
   }
 
   return ranked;
 }
 
-async function callGeminiModel({
-  apiKey,
+function buildPayload({
   model,
   systemPrompt,
   contents,
   temperature,
   maxOutputTokens,
+  disableThinking,
 }: {
-  apiKey: string;
   model: string;
   systemPrompt: string;
   contents: GeminiTurn[];
   temperature: number;
   maxOutputTokens: number;
+  disableThinking: boolean;
 }) {
-  return fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      model
-    )}:generateContent?key=${encodeURIComponent(apiKey)}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: systemPrompt }],
-        },
-        contents: contents.map((c) => ({
-          role: c.role,
-          parts: [{ text: c.text }],
-        })),
-        generationConfig: {
-          temperature,
-          maxOutputTokens,
-        },
-      }),
-    }
-  );
+  const generationConfig: Record<string, unknown> = {
+    temperature,
+    maxOutputTokens,
+  };
+
+  // Réduit drastiquement la latence sur les modèles 2.5 Flash
+  if (disableThinking && /2\.5-flash/i.test(model)) {
+    generationConfig.thinkingConfig = { thinkingBudget: 0 };
+  }
+
+  return JSON.stringify({
+    systemInstruction: {
+      parts: [{ text: systemPrompt }],
+    },
+    contents: contents.map((c) => ({
+      role: c.role,
+      parts: [{ text: c.text }],
+    })),
+    generationConfig,
+  });
 }
 
-export async function generateGeminiReply({
+export async function openGeminiStream({
   apiKey,
   systemPrompt,
   contents,
   temperature = 0.4,
-  maxOutputTokens = 1200,
+  maxOutputTokens = 1400,
+  speedMode = "balanced",
 }: {
   apiKey: string;
   systemPrompt: string;
   contents: GeminiTurn[];
   temperature?: number;
   maxOutputTokens?: number;
+  speedMode?: "fast" | "balanced";
 }): Promise<
-  { ok: true; text: string; model: string } | { ok: false; error: string }
+  | { ok: true; response: Response; model: string }
+  | { ok: false; error: string }
 > {
   const customModel = process.env.GEMINI_MODEL?.trim();
-  const discovered = await discoverModels(apiKey);
+  const discovered = await discoverModels(apiKey, speedMode);
   const candidates = Array.from(
     new Set([...(customModel ? [customModel] : []), ...discovered])
   );
@@ -162,36 +175,49 @@ export async function generateGeminiReply({
 
   for (const model of candidates) {
     lastModel = model;
-    const res = await callGeminiModel({
-      apiKey,
-      model,
-      systemPrompt,
-      contents,
-      temperature,
-      maxOutputTokens,
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      model
+    )}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+
+    let res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: buildPayload({
+        model,
+        systemPrompt,
+        contents,
+        temperature,
+        maxOutputTokens,
+        disableThinking: true,
+      }),
     });
 
-    if (res.ok) {
-      const json = (await res.json()) as {
-        candidates?: Array<{
-          content?: { parts?: Array<{ text?: string }> };
-        }>;
-      };
-      const text =
-        json.candidates?.[0]?.content?.parts
-          ?.map((p) => p.text ?? "")
-          .join("")
-          .trim() ?? "";
+    // Si le modèle refuse thinkingConfig (400), on retente immédiatement sans
+    if (res.status === 400 && /2\.5-flash/i.test(model)) {
+      res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: buildPayload({
+          model,
+          systemPrompt,
+          contents,
+          temperature,
+          maxOutputTokens,
+          disableThinking: false,
+        }),
+      });
+    }
 
-      return { ok: true, text, model };
+    if (res.ok && res.body) {
+      return { ok: true, response: res, model };
     }
 
     lastStatus = res.status;
     const errText = await res.text();
-    console.error(`Gemini API error (${model}, ${res.status}):`, errText);
+    console.error(`Gemini Stream error (${model}, ${res.status}):`, errText);
 
     if (res.status === 404) {
-      cachedModels = null;
+      cachedModels[speedMode] = null;
       continue;
     }
 
@@ -206,4 +232,61 @@ export async function generateGeminiReply({
     ok: false,
     error: `Service IA indisponible (${lastStatus} sur ${lastModel}).`,
   };
+}
+
+export async function consumeGeminiSse(
+  response: Response,
+  onDelta: (chunkText: string) => void
+): Promise<string> {
+  const reader = response.body?.getReader();
+  if (!reader) return "";
+
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let fullText = "";
+
+  const processLine = (rawLine: string) => {
+    const line = rawLine.trim();
+    if (!line.startsWith("data:")) return;
+    const payload = line.slice(5).trim();
+    if (!payload || payload === "[DONE]") return;
+
+    try {
+      const parsed = JSON.parse(payload) as {
+        candidates?: Array<{
+          content?: {
+            parts?: Array<{ text?: string; thought?: boolean }>;
+          };
+        }>;
+      };
+
+      const parts = parsed.candidates?.[0]?.content?.parts ?? [];
+      for (const part of parts) {
+        if (part.thought) continue;
+        if (typeof part.text === "string" && part.text.length > 0) {
+          fullText += part.text;
+          onDelta(part.text);
+        }
+      }
+    } catch {
+      // Ignore les lignes partielles non JSON
+    }
+  };
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+    for (const line of lines) {
+      processLine(line);
+    }
+  }
+
+  if (buffer.trim()) {
+    processLine(buffer);
+  }
+
+  return fullText;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import FloatingAiStudio from "@/components/portal/floating-ai-studio";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -142,6 +143,7 @@ export default function PortalPage() {
         {profile.role === "teacher" && <TeacherView profile={profile} locale={locale} />}
         {profile.role === "admin" && <AdminView profile={profile} locale={locale} />}
       </main>
+      <FloatingAiStudio profile={profile} locale={locale} />
     </div>
   );
 }

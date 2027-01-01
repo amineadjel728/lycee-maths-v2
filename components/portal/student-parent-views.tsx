@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import SocraticCoach from "@/components/portal/socratic-coach";
+import SubjectsHub from "@/components/portal/subjects-hub";
+
 
 
 export type UserProfile = {
@@ -594,7 +595,7 @@ export function StudentView({
         </section>
       </div>
 
-<SocraticCoach profileId={profile.id} chapters={chapters} locale={locale} />
+<SubjectsHub locale={locale} />
 
       {/* Section 3 : Carnet d'erreurs STRICTEMENT PRIVÉ + Fil Q&A Classe */}
       <div className="grid gap-6 lg:grid-cols-12">
@@ -615,10 +616,12 @@ export function StudentView({
                 onChange={(e) => setNewErrorType(e.target.value)}
                 className="rounded-xl border border-[#0B192C]/15 bg-[#FAF7F0] px-3 py-2 text-xs font-medium text-[#0B192C]"
               >
-                <option value="calcul">Calcul</option>
-                <option value="methode">Méthode</option>
-                <option value="theoreme">Théorème</option>
-                <option value="redaction">Rédaction</option>
+                <option value="comprehension">Compréhension</option>
+<option value="methode">Méthode</option>
+<option value="calcul">Calcul / Formules</option>
+<option value="theoreme">Notions / Cours</option>
+<option value="redaction">Rédaction / Expression</option>
+
               </select>
               <input
                 type="text"
