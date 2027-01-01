@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import VisitorAiBox from "@/components/visitor-ai-box";
 import {
   AhmedBeyArchCrown,
   AnimatedCounter,
@@ -882,6 +883,7 @@ export default function PublicHome() {
                     {t.simNote}
                   </p>
                 </div>
+<VisitorAiBox locale={locale} />
 
                 {/* Assistant Visiteurs — Documents officiels */}
                 <div className="rounded-3xl border border-[#0F766E]/25 bg-white p-6 shadow-[0_14px_34px_-16px_rgba(11,25,44,0.14)]">

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import SocraticCoach from "@/components/portal/socratic-coach";
+
 
 export type UserProfile = {
   id: string;
@@ -591,6 +593,8 @@ export function StudentView({
           </div>
         </section>
       </div>
+
+<SocraticCoach profileId={profile.id} chapters={chapters} locale={locale} />
 
       {/* Section 3 : Carnet d'erreurs STRICTEMENT PRIVÉ + Fil Q&A Classe */}
       <div className="grid gap-6 lg:grid-cols-12">
