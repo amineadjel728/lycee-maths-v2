@@ -30,9 +30,6 @@ type BookSpread =
       pageNumber: number;
     };
 
-/**
- * Couleurs d'encre harmonieuses sur papier parchemin beige vieilli (1 palette par acte)
- */
 const ACT_INK: Record<
   HistoryActId,
   {
@@ -44,174 +41,33 @@ const ACT_INK: Record<
   }
 > = {
   mathematiques: {
-    primary: "#173F5F", // Encre bleu de Prusse
-    secondary: "#8C6223", // Encre ocre dorée
+    primary: "#173F5F",
+    secondary: "#8C6223",
     badgeBg: "bg-[#173F5F]/10 border-[#173F5F]/35",
     badgeText: "text-[#173F5F]",
     deskGlow: "from-[#1A293F]/45",
   },
   constantine: {
-    primary: "#0E5A54", // Encre émeraude zellige
-    secondary: "#93542A", // Terre cuite constantinoise
+    primary: "#0E5A54",
+    secondary: "#93542A",
     badgeBg: "bg-[#0E5A54]/10 border-[#0E5A54]/35",
     badgeText: "text-[#0E5A54]",
     deskGlow: "from-[#123836]/45",
   },
   "sadek-hamani": {
-    primary: "#5C3A1B", // Encre sépia d'archive
-    secondary: "#9A6B22", // Or ancien
+    primary: "#5C3A1B",
+    secondary: "#9A6B22",
     badgeBg: "bg-[#7A4D1F]/10 border-[#8C6223]/40",
     badgeText: "text-[#6E441A]",
     deskGlow: "from-[#3B2A16]/45",
   },
   lycee: {
-    primary: "#132944", // Bleu nuit institutionnel
-    secondary: "#0F6A62", // Émeraude lycée
+    primary: "#132944",
+    secondary: "#0F6A62",
     badgeBg: "bg-[#132944]/10 border-[#C49A45]/50",
     badgeText: "text-[#132944]",
     deskGlow: "from-[#163447]/45",
   },
-};
-
-/**
- * Dessins multi-traits propres : chaque élément du tableau est un trait indépendant.
- * Le stylo plume se lève physiquement entre chaque trait ! (ViewBox : 0 0 280 110)
- */
-const QUILL_SKETCHES: Record<string, string[]> = {
-  // Acte I — Compas d'Euclide & Spirale d'or
-  "maths-1": [
-    "M 84 22 C 84 14, 94 14, 94 22",
-    "M 86 23 L 60 92",
-    "M 92 23 L 116 92",
-    "M 50 85 A 50 50 0 0 0 124 85",
-    "M 148 22 L 244 22 L 244 82 L 148 82 Z",
-    "M 208 22 L 208 82",
-    "M 208 58 L 244 58",
-    "M 148 82 A 60 60 0 0 1 208 22 A 36 36 0 0 1 244 58 A 24 24 0 0 1 220 82 A 14 14 0 0 1 208 68",
-  ],
-  // Acte I — Portrait d'Al-Khwarizmi (savant à turban) & parabole
-  "maths-2": [
-    "M 90 46 C 85 28, 102 14, 128 14 C 154 14, 168 28, 162 46 C 148 50, 106 50, 90 46",
-    "M 95 34 C 115 24, 140 24, 159 36",
-    "M 102 22 C 120 18, 140 20, 154 28",
-    "M 156 47 C 158 53, 158 57, 163 63 C 162 66, 157 67, 154 68 C 156 72, 154 77, 148 79",
-    "M 100 49 C 96 60, 101 74, 113 83 C 125 91, 142 89, 148 79",
-    "M 76 100 C 88 90, 100 86, 114 86",
-    "M 146 86 C 160 88, 174 92, 184 100",
-    "M 202 88 Q 224 24, 246 88",
-    "M 196 72 L 252 72",
-  ],
-  // Acte I — Cercle d'Euler & sinusoïde
-  "maths-3": [
-    "M 36 58 L 152 58",
-    "M 94 18 L 94 98",
-    "M 128 58 A 34 34 0 1 1 60 58 A 34 34 0 1 1 128 58",
-    "M 94 58 L 118 34",
-    "M 110 58 A 16 16 0 0 0 105 47",
-    "M 164 58 C 178 22, 192 22, 206 58 C 220 94, 234 94, 248 58",
-  ],
-  // Acte I — Escalier de récurrence & cube géométrique
-  "maths-4": [
-    "M 34 90 L 60 90 L 60 72 L 86 72 L 86 54 L 112 54 L 112 36",
-    "M 192 18 L 232 38 L 232 78 L 192 98 L 152 78 L 152 38 Z",
-    "M 152 38 L 192 58 L 232 38",
-    "M 192 58 L 192 98",
-  ],
-  // Acte II — Ibn al-Qunfudh (astronome à turban & astrolabe)
-  "const-1": [
-    "M 60 46 C 56 28, 72 16, 96 16 C 118 16, 132 28, 126 46 C 112 50, 74 50, 60 46",
-    "M 65 33 C 84 24, 108 24, 124 35",
-    "M 120 47 C 122 54, 126 59, 122 64 C 122 73, 114 82, 100 86 C 84 88, 70 78, 70 50",
-    "M 50 100 C 64 90, 78 86, 98 86 C 114 86, 126 92, 136 100",
-    "M 240 58 A 30 30 0 1 1 180 58 A 30 30 0 1 1 240 58",
-    "M 210 20 A 5 5 0 1 1 209.9 20",
-    "M 186 58 L 234 58",
-    "M 210 34 L 210 82",
-    "M 194 42 L 226 74",
-  ],
-  // Acte II — Arc polylobé du Palais d'Ahmed Bey & étoile Khatam
-  "const-2": [
-    "M 62 96 L 62 56",
-    "M 70 96 L 70 56",
-    "M 210 96 L 210 56",
-    "M 218 96 L 218 56",
-    "M 66 56 C 66 44, 78 40, 88 44 C 90 30, 106 24, 118 32 C 126 18, 154 18, 162 32 C 174 24, 190 30, 192 44 C 202 40, 214 44, 214 56",
-    "M 122 54 L 158 54 L 158 90 L 122 90 Z",
-    "M 140 47 L 165 72 L 140 97 L 115 72 Z",
-  ],
-  // Acte II — Pont suspendu de Constantine
-  "const-3": [
-    "M 72 96 L 72 24 L 84 24 L 84 96",
-    "M 196 96 L 196 24 L 208 24 L 208 96",
-    "M 26 72 L 254 72",
-    "M 26 58 Q 52 46, 78 24 C 108 62, 126 68, 140 68 C 154 68, 172 62, 202 24 Q 228 46, 254 58",
-    "M 102 52 L 102 72",
-    "M 121 64 L 121 72",
-    "M 159 64 L 159 72",
-    "M 178 52 L 178 72",
-    "M 26 96 L 58 76",
-    "M 254 96 L 222 76",
-  ],
-  // Acte III — Portrait d'éducateur à chéchia
-  "sadek-1": [
-    "M 108 38 L 112 18 C 126 14, 150 14, 164 18 L 168 38 C 150 40, 126 40, 108 38",
-    "M 110 22 C 102 28, 100 36, 98 44",
-    "M 164 39 C 166 48, 170 55, 166 60 C 165 65, 162 73, 153 78 C 141 84, 122 82, 114 70 C 109 62, 108 50, 112 39",
-    "M 156 50 A 5.5 5.5 0 1 1 145 50 A 5.5 5.5 0 1 1 156 50",
-    "M 145 50 L 132 48",
-    "M 84 100 C 98 88, 114 84, 138 84 C 162 84, 178 88, 192 100",
-  ],
-  // Acte III — Livre ouvert & flamme du savoir
-  "sadek-2": [
-    "M 140 88 C 118 80, 90 80, 68 86 L 68 48 C 90 42, 118 44, 140 54",
-    "M 140 88 C 162 80, 190 80, 212 86 L 212 48 C 190 42, 162 44, 140 54",
-    "M 140 54 L 140 88",
-    "M 82 58 L 124 58",
-    "M 82 68 L 124 68",
-    "M 156 58 L 198 58",
-    "M 156 68 L 198 68",
-    "M 140 42 C 130 34, 132 22, 140 12 C 148 22, 150 34, 140 42",
-  ],
-  // Acte III — Arche de transmission
-  "sadek-3": [
-    "M 76 96 L 76 52 C 76 24, 106 16, 140 16 C 174 16, 204 24, 204 52 L 204 96",
-    "M 94 96 L 94 56 C 94 36, 114 30, 140 30 C 166 30, 186 36, 186 56 L 186 96",
-    "M 122 96 A 18 18 0 0 1 158 96",
-    "M 140 70 L 140 50",
-    "M 120 76 L 108 62",
-    "M 160 76 L 172 62",
-  ],
-  // Acte IV — Emblème du Lycée (Étoile Khatam & Sigma)
-  "lycee-1": [
-    "M 110 26 L 170 26 L 170 86 L 110 86 Z",
-    "M 140 14 L 182 56 L 140 98 L 98 56 Z",
-    "M 162 56 A 22 22 0 1 1 118 56 A 22 22 0 1 1 162 56",
-    "M 150 44 L 130 44 L 142 56 L 130 68 L 150 68",
-  ],
-  // Acte IV — Rayonnement des 22 wilayas
-  "lycee-2": [
-    "M 146 54 A 6 6 0 1 1 134 54 A 6 6 0 1 1 146 54",
-    "M 52 32 Q 96 28, 134 52",
-    "M 44 68 Q 90 66, 134 56",
-    "M 228 30 Q 186 28, 146 52",
-    "M 234 66 Q 190 66, 146 56",
-    "M 92 94 Q 112 72, 136 60",
-    "M 192 94 Q 170 72, 144 60",
-  ],
-  // Acte IV — Trophée inter-lycées
-  "lycee-3": [
-    "M 114 22 L 166 22 C 166 50, 154 64, 140 64 C 126 64, 114 50, 114 22",
-    "M 114 30 C 98 30, 98 50, 116 52",
-    "M 166 30 C 182 30, 182 50, 164 52",
-    "M 140 64 L 140 84",
-    "M 120 84 L 160 84 L 166 94 L 114 94 Z",
-    "M 140 31 L 143 39 L 151 39 L 145 44 L 147 52 L 140 47 L 133 52 L 135 44 L 129 39 L 137 39 Z",
-  ],
-  // Chapitre V — Symbole infini ∞ & paraphe calligraphique
-  finale: [
-    "M 140 52 C 118 26, 78 26, 78 52 C 78 78, 118 78, 140 52 C 162 26, 202 26, 202 52 C 202 78, 162 78, 140 52",
-    "M 66 88 Q 140 76, 214 88",
-  ],
 };
 
 const UI_COPY = {
@@ -228,11 +84,17 @@ const UI_COPY = {
     closeBook: "إغلاق الكتاب",
     pageLabel: "صفحة",
     plateLabel: "لوحة",
+    keyFactsLabel: "معالم ومحطات أساسية",
     marginaliaLabel: "هامش المخطوط",
     finaleTag: "الفصل الخامس · صفحة مفتوحة",
     finaleTitle: "التكملة تُكتب اليوم… بأقلام تلاميذنا.",
     finaleBody:
-      "هذه الصفحة شبه بيضاء عن قصد: كل برهان يُنجَز في القسم، كل مشروع نادٍ علمي وكل تتويج قادم سيُضيف سطراً جديداً إلى كتاب الثانوية الجهوية للرياضيات الصادق حماني.",
+      "هذه الصفحة شبه بيضاء عن قصد: كل برهان يُنجَز في القسم، كل مشروع نادٍ علمي، كل مشاركة في الأولمبياد وكل دفعة متخرجة ستُضيف سطراً جديداً إلى كتاب الثانوية الجهوية للرياضيات الصادق حماني.",
+    finalePoints: [
+      "استمرار مسار التميز في جميع المواد العشر للمنهاج الوطني.",
+      "إشعاع النوادي العلمية والثقافية وتكوين جيل مبدع من الباحثين.",
+      "تقاليد أكاديمية راسخة تجمع بين أصالة قسنطينة وعلوم المستقبل.",
+    ],
     finaleNote: "أول دفعة · قسنطينة 2024 – ∞",
     ctaHome: "العودة إلى الرئيسية",
     ctaPortal: "دخول فضاء الأعضاء ←",
@@ -250,11 +112,17 @@ const UI_COPY = {
     closeBook: "Refermer",
     pageLabel: "p.",
     plateLabel: "Planche",
+    keyFactsLabel: "Repères & faits clés",
     marginaliaLabel: "Note en marge",
     finaleTag: "Chapitre V · Page ouverte sur l’avenir",
     finaleTitle: "La suite s’écrit aujourd’hui… par nos élèves.",
     finaleBody:
-      "Cette dernière page reste volontairement presque vierge : chaque démonstration réussie, chaque projet de club et chaque future promotion viendra y inscrire la suite de l’histoire du Lycée Sadek Hamani.",
+      "Cette dernière page reste volontairement ouverte : chaque démonstration réussie en classe, chaque projet de club, chaque participation aux Olympiades et chaque future promotion viendra y inscrire la suite de l’histoire du Lycée Sadek Hamani.",
+    finalePoints: [
+      "Poursuivre l’excellence polyvalente dans les 10 matières du programme.",
+      "Faire rayonner les clubs scientifiques, culturels et technologiques.",
+      "Bâtir une tradition durable entre héritage constantinois et sciences de demain.",
+    ],
     finaleNote: "Constantine · 2024 – ∞",
     ctaHome: "Retour à l’accueil",
     ctaPortal: "Espace Membre →",
@@ -272,20 +140,23 @@ const UI_COPY = {
     closeBook: "Close cover",
     pageLabel: "p.",
     plateLabel: "Plate",
+    keyFactsLabel: "Key milestones & facts",
     marginaliaLabel: "Margin note",
     finaleTag: "Chapter V · An Open Folio",
     finaleTitle: "The next chapter is being written today…",
     finaleBody:
-      "This final folio is intentionally left open: every theorem proved in class, every student club project, and every graduating class adds new lines to the story of Sadek Hamani Regional High School.",
+      "This final folio is intentionally left open: every theorem proved in class, every student club project, every Olympiad journey, and every graduating class adds new lines to the chronicle of Sadek Hamani Regional High School.",
+    finalePoints: [
+      "Sustaining well-rounded excellence across all 10 national subjects.",
+      "Growing vibrant scientific, cultural, and technological student clubs.",
+      "Carrying Constantine’s scholarly heritage into tomorrow’s breakthroughs.",
+    ],
     finaleNote: "Constantine · 2024 – ∞",
     ctaHome: "Return Home",
     ctaPortal: "Member Portal →",
   },
 } as const;
 
-/**
- * Style papier parchemin vieilli réaliste (texture fibre + vignette douce + courbure vers la reliure)
- */
 function parchmentStyle(gutterSide: "left" | "right"): React.CSSProperties {
   const gutterGrad =
     gutterSide === "right"
@@ -300,261 +171,7 @@ function parchmentStyle(gutterSide: "left" | "right"): React.CSSProperties {
 }
 
 /**
- * Stylo plume multi-traits : dessine chaque trait proprement et SE LÈVE physiquement entre deux traits !
- */
-function QuillMultiStrokeSketch({
-  sketchKey,
-  progress,
-  inkColor,
-  showPen,
-}: {
-  sketchKey: string;
-  progress: number;
-  inkColor: string;
-  showPen: boolean;
-}) {
-  const strokes = QUILL_SKETCHES[sketchKey] ?? QUILL_SKETCHES.finale;
-  const pathRefs = useRef<Array<SVGPathElement | null>>([]);
-  const clamped = Math.min(1, Math.max(0, progress));
-
-  const [state, setState] = useState<{
-    lengths: number[];
-    dashOffsets: number[];
-    penX: number;
-    penY: number;
-    groundX: number;
-    groundY: number;
-    lift: number;
-    active: boolean;
-  }>({
-    lengths: strokes.map(() => 200),
-    dashOffsets: strokes.map(() => 200),
-    penX: 80,
-    penY: 50,
-    groundX: 80,
-    groundY: 50,
-    lift: 0,
-    active: false,
-  });
-
-  useEffect(() => {
-    const els = strokes.map((_, i) => pathRefs.current[i]);
-    const lengths = els.map((el) => {
-      if (!el) return 180;
-      try {
-        const l = el.getTotalLength();
-        return l > 0 && !Number.isNaN(l) ? l : 180;
-      } catch {
-        return 180;
-      }
-    });
-
-    const n = strokes.length;
-    const gapWeight = 0.24; // Pause de levée de plume entre deux traits
-    const totalTimeline = n + Math.max(0, n - 1) * gapWeight;
-    const cursor = clamped * totalTimeline;
-
-    const dashOffsets = [...lengths];
-    let penX = 140;
-    let penY = 55;
-    let groundX = 140;
-    let groundY = 55;
-    let lift = 0;
-
-    let acc = 0;
-    let located = false;
-
-    for (let i = 0; i < n; i++) {
-      const drawStart = acc;
-      const drawEnd = acc + 1;
-
-      if (cursor >= drawEnd) {
-        dashOffsets[i] = 0;
-      } else if (cursor > drawStart) {
-        const localP = cursor - drawStart;
-        dashOffsets[i] = lengths[i] * (1 - localP);
-        const el = els[i];
-        if (el) {
-          try {
-            const pt = el.getPointAtLength(lengths[i] * localP);
-            penX = pt.x;
-            penY = pt.y;
-            groundX = pt.x;
-            groundY = pt.y;
-            lift = 0;
-            located = true;
-          } catch {
-            // ignore
-          }
-        }
-      } else {
-        dashOffsets[i] = lengths[i];
-      }
-
-      acc = drawEnd;
-
-      // Phase de levée du stylo vers le trait suivant
-      if (i < n - 1) {
-        const gapStart = acc;
-        const gapEnd = acc + gapWeight;
-        if (!located && cursor >= gapStart && cursor < gapEnd) {
-          const gapP = (cursor - gapStart) / gapWeight;
-          const prevEl = els[i];
-          const nextEl = els[i + 1];
-          if (prevEl && nextEl) {
-            try {
-              const p1 = prevEl.getPointAtLength(lengths[i]);
-              const p2 = nextEl.getPointAtLength(0);
-              groundX = p1.x + (p2.x - p1.x) * gapP;
-              groundY = p1.y + (p2.y - p1.y) * gapP;
-              lift = Math.sin(gapP * Math.PI) * 14;
-              penX = groundX + lift * 0.35;
-              penY = groundY - lift;
-              located = true;
-            } catch {
-              // ignore
-            }
-          }
-        }
-        acc = gapEnd;
-      }
-    }
-
-    if (!located && clamped >= 0.99 && els[n - 1]) {
-      try {
-        const endPt = els[n - 1]!.getPointAtLength(lengths[n - 1]);
-        penX = endPt.x;
-        penY = endPt.y;
-        groundX = endPt.x;
-        groundY = endPt.y;
-      } catch {
-        // ignore
-      }
-    }
-
-    setState({
-      lengths,
-      dashOffsets,
-      penX,
-      penY,
-      groundX,
-      groundY,
-      lift,
-      active: showPen && clamped > 0.01 && clamped < 0.985,
-    });
-  }, [sketchKey, strokes, clamped, showPen]);
-
-  return (
-    <div className="relative mt-2.5 rounded-xl border border-[#8C6223]/30 bg-[#EFE2C6]/65 px-2.5 py-1 shadow-inner">
-      <svg
-        viewBox="0 0 280 110"
-        fill="none"
-        className="h-[88px] w-full overflow-visible sm:h-[96px]"
-      >
-        {/* Esquisse au crayon très pâle */}
-        {strokes.map((d, i) => (
-          <path
-            key={`ghost-${sketchKey}-${i}`}
-            d={d}
-            stroke={inkColor}
-            strokeOpacity="0.1"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        ))}
-
-        {/* Traits d'encre nets dessinés un par un */}
-        {strokes.map((d, i) => (
-          <path
-            key={`ink-${sketchKey}-${i}`}
-            ref={(el) => {
-              pathRefs.current[i] = el;
-            }}
-            d={d}
-            stroke={inkColor}
-            strokeWidth="2.05"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeDasharray={state.lengths[i] ?? 200}
-            strokeDashoffset={state.dashOffsets[i] ?? 200}
-          />
-        ))}
-
-        {/* Stylo plume physique avec ombre portée quand il se lève */}
-        {state.active && (
-          <g>
-            {/* Ombre douce sur le papier quand le stylo se soulève */}
-            {state.lift > 0.8 && (
-              <ellipse
-                cx={state.groundX}
-                cy={state.groundY + 2}
-                rx={3.5 + state.lift * 0.15}
-                ry={1.5 + state.lift * 0.06}
-                fill="#3A250F"
-                fillOpacity={Math.max(0.08, 0.25 - state.lift * 0.01)}
-              />
-            )}
-
-            <g transform={`translate(${state.penX}, ${state.penY})`}>
-              {/* Point d'encre uniquement lorsque la plume touche le parchemin */}
-              {state.lift < 1 && (
-                <circle cx="0" cy="0" r="2.1" fill={inkColor} />
-              )}
-
-              <g transform="rotate(-14)">
-                {/* Bec doré */}
-                <path
-                  d="M 0 0 L 10 -15 L 18 -10 L 0 0 Z"
-                  fill="#E8C36A"
-                  stroke="#6E4E16"
-                  strokeWidth="0.85"
-                />
-                <line
-                  x1="1"
-                  y1="-1"
-                  x2="9"
-                  y2="-9"
-                  stroke="#2B1C0E"
-                  strokeWidth="0.7"
-                />
-                <circle cx="9.6" cy="-9.6" r="1.1" fill="#2B1C0E" />
-
-                {/* Bague laiton */}
-                <path
-                  d="M 10 -15.5 L 18.5 -9.8 L 21 -13 L 12.5 -18.8 Z"
-                  fill="#C49A45"
-                  stroke="#FAF3E3"
-                  strokeWidth="0.5"
-                />
-
-                {/* Corps laqué bleu nuit harmonisé au lycée */}
-                <path
-                  d="M 12.5 -18.8 L 21 -13 L 52 -53 C 54 -56, 51 -60, 47 -58 L 12.5 -18.8 Z"
-                  fill="#0B192C"
-                  stroke="#D9B45E"
-                  strokeWidth="0.85"
-                />
-                <line
-                  x1="17"
-                  y1="-19"
-                  x2="45"
-                  y2="-53"
-                  stroke="#5EEAD4"
-                  strokeOpacity="0.45"
-                  strokeWidth="0.9"
-                />
-              </g>
-            </g>
-          </g>
-        )}
-      </svg>
-    </div>
-  );
-}
-
-/**
- * Planches gravées à l'encre ancienne sur papier parchemin (côté Illustration)
+ * Planches gravées à l'encre ancienne sur papier parchemin (page Illustration)
  */
 function AntiqueEngravingPlate({
   actId,
@@ -574,7 +191,6 @@ function AntiqueEngravingPlate({
 
     return (
       <svg viewBox="0 0 420 330" fill="none" className="h-full w-full">
-        {/* Cadre de gravure scientifique */}
         <rect x="14" y="14" width="392" height="302" stroke="#8C6223" strokeOpacity="0.45" strokeWidth="1" />
         <rect x="19" y="19" width="382" height="292" stroke="#8C6223" strokeOpacity="0.25" strokeWidth="0.7" />
 
@@ -827,6 +443,7 @@ function FinaleAntiquePlate({ progress }: { progress: number }) {
   return (
     <svg viewBox="0 0 420 330" fill="none" className="h-full w-full">
       <rect x="14" y="14" width="392" height="302" stroke="#8C6223" strokeOpacity="0.48" strokeWidth="1" />
+      <rect x="19" y="19" width="382" height="292" stroke="#8C6223" strokeOpacity="0.22" strokeWidth="0.7" />
       {[75, 110, 145, 180, 215, 250].map((y) => (
         <line key={y} x1="44" y1={y} x2="376" y2={y} stroke="#8C6223" strokeOpacity="0.22" strokeWidth="1" />
       ))}
@@ -877,8 +494,8 @@ export default function HistoryExperience() {
   }, []);
 
   const totalSpreads = spreads.length;
-  const openUnits = 0.85;
-  const drawRatio = 0.62;
+  const openUnits = 0.8;
+  const readRatio = 0.56; // 0..0.56 = lecture confortable ; 0.56..1 = tournage 3D fluide
   const totalUnits = openUnits + totalSpreads;
 
   useEffect(() => {
@@ -938,7 +555,7 @@ export default function HistoryExperience() {
 
   function jumpToSpread(idx: number) {
     const clamped = Math.min(totalSpreads - 1, Math.max(0, idx));
-    scrollToUnit(openUnits + clamped + 0.54, true);
+    scrollToUnit(openUnits + clamped + 0.42, true);
   }
 
   function jumpToAct(actId: HistoryActId) {
@@ -956,7 +573,7 @@ export default function HistoryExperience() {
     );
     if (idx >= 0) {
       setTimeout(() => {
-        scrollToUnit(openUnits + idx + 0.54, false);
+        scrollToUnit(openUnits + idx + 0.42, false);
       }, 60);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -966,17 +583,17 @@ export default function HistoryExperience() {
   const nextSpread =
     spreadIndex < totalSpreads - 1 ? spreads[spreadIndex + 1] : null;
 
-  const drawProgress =
+  const plateProgress =
     openProgress < 1
       ? 0
       : spreadIndex === totalSpreads - 1
-      ? Math.min(1, spreadUnit / 0.8)
-      : Math.min(1, spreadUnit / drawRatio);
+      ? Math.min(1, spreadUnit / 0.75)
+      : Math.min(1, spreadUnit / readRatio);
 
   const rawTurn =
     openProgress < 1 || !nextSpread
       ? 0
-      : Math.min(1, Math.max(0, (spreadUnit - drawRatio) / (1 - drawRatio)));
+      : Math.min(1, Math.max(0, (spreadUnit - readRatio) / (1 - readRatio)));
 
   const turnProgress =
     rawTurn < 0.5
@@ -1008,7 +625,6 @@ export default function HistoryExperience() {
       : "var(--font-sans-fr), system-ui, sans-serif",
   };
 
-  // Angles 3D dans un repère dir="ltr" invariant
   const coverAngle = isRtl ? easedOpen * 180 : -easedOpen * 180;
   const closedCenterShift = isRtl
     ? (1 - easedOpen) * 25
@@ -1017,7 +633,6 @@ export default function HistoryExperience() {
   const flipShadowStrength = Math.sin(turnProgress * Math.PI) * 0.36;
   const isBookOpen = openProgress > 0.55;
 
-  // Épaisseur réaliste des piles de feuilles (gauche / droite)
   const ratioRead = spreadIndex / Math.max(1, totalSpreads - 1);
   const leftStackPx = isRtl
     ? Math.round(14 - ratioRead * 9)
@@ -1026,17 +641,17 @@ export default function HistoryExperience() {
     ? Math.round(5 + ratioRead * 9)
     : Math.round(14 - ratioRead * 9);
 
-  function getActInkProgress(spread: BookSpread, localDraw: number) {
-    if (spread.kind !== "step") return localDraw;
+  function getActInkProgress(spread: BookSpread, localP: number) {
+    if (spread.kind !== "step") return localP;
     return (
-      (spread.stepIndexInAct + Math.max(0.25, localDraw)) / spread.actStepsCount
+      (spread.stepIndexInAct + Math.max(0.3, localP)) / spread.actStepsCount
     );
   }
 
-  /* Page Illustration (Parchemin vieilli + Planche gravée) */
+  /* Page Illustration (Parchemin + Planche gravée) */
   function renderIllustrationPage(
     spread: BookSpread,
-    localDraw: number,
+    localP: number,
     gutterSide: "left" | "right"
   ) {
     if (spread.kind === "finale") {
@@ -1052,7 +667,7 @@ export default function HistoryExperience() {
           </div>
 
           <div className="my-2 flex-1">
-            <FinaleAntiquePlate progress={localDraw} />
+            <FinaleAntiquePlate progress={localP} />
           </div>
 
           <div className="flex items-center justify-between border-t border-[#8C6223]/30 pt-2.5 font-mono text-[10.5px] text-[#7A531E]">
@@ -1093,10 +708,10 @@ export default function HistoryExperience() {
           </span>
         </div>
 
-        <div className="my-2 min-h-[205px] flex-1">
+        <div className="my-2 min-h-[210px] flex-1">
           <AntiqueEngravingPlate
             actId={act.id}
-            progress={getActInkProgress(spread, localDraw)}
+            progress={getActInkProgress(spread, localP)}
             activeStepIndex={spread.stepIndexInAct}
           />
         </div>
@@ -1108,11 +723,9 @@ export default function HistoryExperience() {
     );
   }
 
-  /* Page d'Écriture (Parchemin vieilli + Texte + Stylo plume multi-traits + Marginalia) */
+  /* Page d'Écriture riche en informations (sans stylet) */
   function renderStoryPage(
     spread: BookSpread,
-    localDraw: number,
-    isActiveWritingPage: boolean,
     gutterSide: "left" | "right"
   ) {
     if (spread.kind === "finale") {
@@ -1120,9 +733,8 @@ export default function HistoryExperience() {
         <div
           dir={isRtl ? "rtl" : "ltr"}
           style={parchmentStyle(gutterSide)}
-          className="relative flex h-full w-full flex-col justify-between p-6 text-[#231A11] sm:p-7"
+          className="relative flex h-full w-full flex-col justify-between overflow-y-auto p-6 text-[#231A11] sm:p-7"
         >
-          {/* Filet d'encadrement de manuscrit */}
           <div className="pointer-events-none absolute inset-3 rounded-lg border border-[#8C6223]/25" />
 
           <div className="relative z-10">
@@ -1141,19 +753,26 @@ export default function HistoryExperience() {
             </h2>
 
             <p
-              className={`mt-3 text-sm text-[#433324] ${
+              className={`mt-3 text-xs text-[#3D2E1F] sm:text-sm ${
                 isRtl ? "leading-[1.85]" : "leading-relaxed"
               }`}
             >
               {ui.finaleBody}
             </p>
 
-            <QuillMultiStrokeSketch
-              sketchKey="finale"
-              progress={localDraw}
-              inkColor="#0E5A54"
-              showPen={isActiveWritingPage}
-            />
+            <div className="mt-4 rounded-xl border border-[#8C6223]/30 bg-[#EFE2C6]/65 p-4">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.15em] text-[#0E5A54]">
+                ✦ {ui.keyFactsLabel}
+              </p>
+              <ul className="mt-2.5 space-y-2 text-xs text-[#342619]">
+                {ui.finalePoints.map((pt) => (
+                  <li key={pt} className="flex items-start gap-2 leading-relaxed">
+                    <span className="mt-0.5 shrink-0 text-[#8C6223]">◆</span>
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           <div className="relative z-10 mt-4 flex flex-wrap gap-3 border-t border-[#8C6223]/30 pt-4">
@@ -1196,6 +815,12 @@ export default function HistoryExperience() {
         : locale === "en"
         ? spread.step.bodyEn
         : spread.step.bodyFr;
+    const highlights =
+      locale === "ar"
+        ? spread.step.highlightsAr
+        : locale === "en"
+        ? spread.step.highlightsEn
+        : spread.step.highlightsFr;
     const marginalia =
       locale === "ar"
         ? spread.step.marginaliaAr
@@ -1207,9 +832,9 @@ export default function HistoryExperience() {
       <div
         dir={isRtl ? "rtl" : "ltr"}
         style={parchmentStyle(gutterSide)}
-        className="relative flex h-full w-full flex-col justify-between p-5 text-[#231A11] sm:p-7"
+        className="relative flex h-full w-full flex-col justify-between overflow-y-auto p-5 text-[#231A11] sm:p-7"
       >
-        {/* Cadre intérieur fin de livre ancien */}
+        {/* Filet d'encadrement d'ouvrage ancien */}
         <div className="pointer-events-none absolute inset-3 rounded-lg border border-[#8C6223]/25" />
 
         <div className="relative z-10">
@@ -1242,24 +867,44 @@ export default function HistoryExperience() {
           </h2>
 
           <p
-            className={`mt-2 text-xs text-[#3F3021] sm:text-[13.5px] ${
+            className={`mt-2.5 text-xs text-[#382A1D] sm:text-[13px] ${
               isRtl ? "leading-[1.85]" : "leading-relaxed"
             }`}
           >
             {body}
           </p>
 
-          {/* Stylo plume multi-traits sur parchemin */}
-          <QuillMultiStrokeSketch
-            sketchKey={spread.step.id}
-            progress={localDraw}
-            inkColor={ink.primary}
-            showPen={isActiveWritingPage}
-          />
+          {/* Encadré Repères & Faits clés (remplace l'ancien stylet) */}
+          <div className="mt-3.5 rounded-xl border border-[#8C6223]/30 bg-[#EFE2C6]/70 px-3.5 py-3 shadow-inner">
+            <p
+              style={{ color: ink.primary }}
+              className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.15em]"
+            >
+              ✦ {ui.keyFactsLabel}
+            </p>
+            <ul className="mt-2 space-y-1.5 text-[11.5px] text-[#35271A] sm:text-xs">
+              {highlights.map((item) => (
+                <li
+                  key={item}
+                  className={`flex items-start gap-2 ${
+                    isRtl ? "leading-[1.65]" : "leading-snug"
+                  }`}
+                >
+                  <span
+                    style={{ color: ink.secondary }}
+                    className="mt-0.5 shrink-0 text-[10px]"
+                  >
+                    ◆
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {/* Annotation manuscrite en marge */}
-        <div className="relative z-10 mt-2.5">
+        <div className="relative z-10 mt-3">
           <div className="rounded-lg border border-dashed border-[#8C6223]/50 bg-[#EAE0C8]/75 px-3 py-2 text-[#5B3D1A]">
             <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#8C6223]">
               ✦ {ui.marginaliaLabel}
@@ -1293,7 +938,6 @@ export default function HistoryExperience() {
           patternId="khatam-leather-cover"
         />
 
-        {/* Nerfs / côtes de reliure cuir le long du dos */}
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute inset-y-0 w-7 ${
@@ -1303,11 +947,9 @@ export default function HistoryExperience() {
           }`}
         />
 
-        {/* Double cadre doré gaufré */}
         <div className="pointer-events-none absolute inset-3.5 rounded-lg border border-[#C49A45]/60" />
         <div className="pointer-events-none absolute inset-5 rounded-md border border-[#C49A45]/30" />
 
-        {/* Coins en laiton vieilli */}
         <span className="pointer-events-none absolute left-2 top-2 h-6 w-6 rounded-tl-md border-l-2 border-t-2 border-[#DFB965]" />
         <span className="pointer-events-none absolute right-2 top-2 h-6 w-6 rounded-tr-md border-r-2 border-t-2 border-[#DFB965]" />
         <span className="pointer-events-none absolute bottom-2 left-2 h-6 w-6 rounded-bl-md border-b-2 border-l-2 border-[#DFB965]" />
@@ -1349,7 +991,6 @@ export default function HistoryExperience() {
     );
   }
 
-  /* Motif tranche de feuilles empilées (pour le réalisme 3D du bloc papier) */
   const verticalPaperEdgeStyle: React.CSSProperties = {
     backgroundImage:
       "repeating-linear-gradient(to right, #EDE0C2 0px, #EDE0C2 1.5px, #B89D72 1.5px, #B89D72 2.5px)",
@@ -1451,12 +1092,10 @@ export default function HistoryExperience() {
       {/* PISTE DE SCROLL */}
       <div
         ref={trackRef}
-        style={{ height: `${Math.round((totalUnits + 0.6) * 90)}vh` }}
+        style={{ height: `${Math.round((totalUnits + 0.6) * 85)}vh` }}
         className="relative"
       >
-        {/* Table de lecture sombre avec halo chaud de lampe */}
         <div className="sticky top-16 flex h-[calc(100vh-4rem)] w-full flex-col items-center justify-center overflow-hidden bg-[#081220] px-4 py-4 sm:px-6">
-          {/* Halo lumineux doux au-dessus du pupitre */}
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,var(--tw-gradient-from),transparent_72%)] transition-colors duration-700 ${deskGlowClass}`}
@@ -1469,21 +1108,20 @@ export default function HistoryExperience() {
             patternId="khatam-study-desk"
           />
 
-          {/* ==================== VERSION DESKTOP : VRAI LIVRE ANCIEN EN 3D ==================== */}
+          {/* ==================== DESKTOP : LIVRE ANCIEN EN 3D ==================== */}
           <div
             dir="ltr"
             className="relative z-10 hidden w-full max-w-5xl lg:block"
             style={{ perspective: "2400px" }}
           >
-            {/* Ensemble livre légèrement incliné en 3D comme posé sur un pupitre */}
             <div
-              className="relative mx-auto h-[550px] w-full max-w-[960px]"
+              className="relative mx-auto h-[575px] w-full max-w-[980px]"
               style={{
                 transform: `translateX(${closedCenterShift}%) rotateX(5deg)`,
                 transformStyle: "preserve-3d",
               }}
             >
-              {/* Ombre portée douce du livre sur le bureau */}
+              {/* Ombre portée douce sous le livre */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -bottom-7 rounded-[50%] bg-black/70 blur-2xl transition-all duration-300"
@@ -1504,7 +1142,7 @@ export default function HistoryExperience() {
                 }}
               />
 
-              {/* Signets en ruban / parchemin dépassant de la tranche */}
+              {/* Signets latéraux */}
               <div
                 className={`absolute top-12 z-0 flex flex-col gap-2.5 transition-opacity duration-500 ${
                   isBookOpen ? "opacity-100" : "pointer-events-none opacity-0"
@@ -1540,19 +1178,18 @@ export default function HistoryExperience() {
                 })}
               </div>
 
-              {/* CHÂSSIS DU LIVRE 3D (Couverture cuir + Tranche papier + Pages) */}
+              {/* Châssis du livre 3D */}
               <div
                 className="relative h-full w-full"
                 style={{ transformStyle: "preserve-3d" }}
               >
-                {/* PLAT ARRIÈRE CUIR + TRANCHE GAUCHE (visible dès que la moitié gauche existe) */}
+                {/* Plat cuir + tranche gauche */}
                 {(isRtl || openProgress > 0.5) && (
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-y-0 left-0 w-1/2 rounded-l-2xl border-y-2 border-l-2 border-[#B38836]/80 bg-[#0E1A2C] shadow-[0_24px_50px_rgba(0,0,0,0.75)]"
                     style={{ transform: "translateZ(-4px)" }}
                   >
-                    {/* Tranche verticale gauche de feuilles empilées */}
                     <div
                       style={{
                         ...verticalPaperEdgeStyle,
@@ -1560,7 +1197,6 @@ export default function HistoryExperience() {
                       }}
                       className="absolute bottom-3 left-2 top-3 rounded-l-sm border-y border-l border-[#9A7A4C]/70 shadow-inner"
                     />
-                    {/* Tranche horizontale basse gauche */}
                     <div
                       style={horizontalPaperEdgeStyle}
                       className="absolute bottom-1 left-3 right-0 h-2.5 rounded-bl-sm border-b border-l border-[#9A7A4C]/65"
@@ -1568,14 +1204,13 @@ export default function HistoryExperience() {
                   </div>
                 )}
 
-                {/* PLAT ARRIÈRE CUIR + TRANCHE DROITE (visible dès que la moitié droite existe) */}
+                {/* Plat cuir + tranche droite */}
                 {(!isRtl || openProgress > 0.5) && (
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-y-0 right-0 w-1/2 rounded-r-2xl border-y-2 border-r-2 border-[#B38836]/80 bg-[#0E1A2C] shadow-[0_24px_50px_rgba(0,0,0,0.75)]"
                     style={{ transform: "translateZ(-4px)" }}
                   >
-                    {/* Tranche verticale droite de feuilles empilées */}
                     <div
                       style={{
                         ...verticalPaperEdgeStyle,
@@ -1583,7 +1218,6 @@ export default function HistoryExperience() {
                       }}
                       className="absolute bottom-3 right-2 top-3 rounded-r-sm border-y border-r border-[#9A7A4C]/70 shadow-inner"
                     />
-                    {/* Tranche horizontale basse droite */}
                     <div
                       style={horizontalPaperEdgeStyle}
                       className="absolute bottom-1 left-0 right-3 h-2.5 rounded-br-sm border-b border-r border-[#9A7A4C]/65"
@@ -1591,14 +1225,14 @@ export default function HistoryExperience() {
                   </div>
                 )}
 
-                {/* DOS / RELIURE CENTRALE EN CUIR (colonne vertébrale du livre) */}
+                {/* Dos cuir central */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-y-0 left-1/2 z-10 w-5 -translate-x-1/2 bg-gradient-to-r from-[#091220] via-[#1C2F4A] to-[#091220] shadow-[inset_0_0_10px_rgba(0,0,0,0.85)]"
                   style={{ transform: "translateZ(-2px)" }}
                 />
 
-                {/* ========== MOITIÉ GAUCHE STATIQUE (0% -> 50%) ========== */}
+                {/* MOITIÉ GAUCHE STATIQUE */}
                 {((isRtl && openProgress > 0.04) || (!isRtl && openProgress >= 1)) && (
                   <div
                     className="absolute bottom-3.5 left-3.5 top-3 w-[calc(50%-14px)] overflow-hidden rounded-l-md border-y border-l border-[#C5AF87]"
@@ -1606,19 +1240,18 @@ export default function HistoryExperience() {
                   >
                     {isRtl ? (
                       openProgress < 1 ? (
-                        renderStoryPage(spreads[0], 0, false, "right")
+                        renderStoryPage(spreads[0], "right")
                       ) : !nextSpread ? (
-                        renderStoryPage(currentSpread, drawProgress, true, "right")
+                        renderStoryPage(currentSpread, "right")
                       ) : turnProgress > 0.005 ? (
-                        renderStoryPage(nextSpread, 0, false, "right")
+                        renderStoryPage(nextSpread, "right")
                       ) : (
                         <div style={parchmentStyle("right")} className="h-full w-full" />
                       )
                     ) : (
-                      renderIllustrationPage(currentSpread, drawProgress, "right")
+                      renderIllustrationPage(currentSpread, plateProgress, "right")
                     )}
 
-                    {/* Ombre dynamique lorsque la page tourne au-dessus */}
                     {flipShadowStrength > 0.01 && (
                       <div
                         aria-hidden="true"
@@ -1629,20 +1262,20 @@ export default function HistoryExperience() {
                   </div>
                 )}
 
-                {/* ========== MOITIÉ DROITE STATIQUE (50% -> 100%) ========== */}
+                {/* MOITIÉ DROITE STATIQUE */}
                 {((!isRtl && openProgress > 0.04) || (isRtl && openProgress >= 1)) && (
                   <div
                     className="absolute bottom-3.5 right-3.5 top-3 w-[calc(50%-14px)] overflow-hidden rounded-r-md border-y border-r border-[#C5AF87]"
                     style={{ transform: "translateZ(0px)" }}
                   >
                     {isRtl ? (
-                      renderIllustrationPage(currentSpread, drawProgress, "left")
+                      renderIllustrationPage(currentSpread, plateProgress, "left")
                     ) : openProgress < 1 ? (
-                      renderStoryPage(spreads[0], 0, false, "left")
+                      renderStoryPage(spreads[0], "left")
                     ) : !nextSpread ? (
-                      renderStoryPage(currentSpread, drawProgress, true, "left")
+                      renderStoryPage(currentSpread, "left")
                     ) : turnProgress > 0.005 ? (
-                      renderStoryPage(nextSpread, 0, false, "left")
+                      renderStoryPage(nextSpread, "left")
                     ) : (
                       <div style={parchmentStyle("left")} className="h-full w-full" />
                     )}
@@ -1657,7 +1290,7 @@ export default function HistoryExperience() {
                   </div>
                 )}
 
-                {/* ========== FEUILLET 3D TOURNANT (surélevé Z=10px = ZÉRO chevauchement) ========== */}
+                {/* FEUILLET 3D TOURNANT */}
                 {openProgress >= 1 && nextSpread && (
                   <div
                     className="absolute bottom-3.5 top-3 z-30 w-[calc(50%-14px)]"
@@ -1668,7 +1301,7 @@ export default function HistoryExperience() {
                       transformStyle: "preserve-3d",
                     }}
                   >
-                    {/* Face AVANT (0° -> 90°) : Page d'écriture courante */}
+                    {/* Face avant (0° -> 90°) */}
                     <div
                       className={`absolute inset-0 overflow-hidden border border-[#C5AF87] shadow-[0_12px_32px_rgba(0,0,0,0.35)] ${
                         isRtl ? "rounded-l-md" : "rounded-r-md"
@@ -1683,8 +1316,6 @@ export default function HistoryExperience() {
                     >
                       {renderStoryPage(
                         currentSpread,
-                        drawProgress,
-                        turnProgress < 0.06,
                         isRtl ? "right" : "left"
                       )}
                       {turnProgress > 0.02 && (
@@ -1696,7 +1327,7 @@ export default function HistoryExperience() {
                       )}
                     </div>
 
-                    {/* Face ARRIÈRE (90° -> 180°) : Planche gravée suivante */}
+                    {/* Face arrière (90° -> 180°) */}
                     <div
                       className={`absolute inset-0 overflow-hidden border border-[#C5AF87] shadow-[0_12px_32px_rgba(0,0,0,0.35)] ${
                         isRtl ? "rounded-r-md" : "rounded-l-md"
@@ -1711,7 +1342,7 @@ export default function HistoryExperience() {
                     >
                       {renderIllustrationPage(
                         nextSpread,
-                        0.2,
+                        0.3,
                         isRtl ? "left" : "right"
                       )}
                       {turnProgress < 0.98 && (
@@ -1727,7 +1358,7 @@ export default function HistoryExperience() {
                   </div>
                 )}
 
-                {/* ========== COUVERTURE AVANT CUIR 3D (Z=16px pendant l'ouverture) ========== */}
+                {/* COUVERTURE AVANT CUIR 3D */}
                 {openProgress < 1 && (
                   <div
                     className="absolute inset-y-0 z-40 w-1/2"
@@ -1738,7 +1369,6 @@ export default function HistoryExperience() {
                       transformStyle: "preserve-3d",
                     }}
                   >
-                    {/* Extérieur cuir gaufré */}
                     <div
                       className="absolute inset-0"
                       style={{
@@ -1752,7 +1382,6 @@ export default function HistoryExperience() {
                       {renderLeatherFrontCover()}
                     </div>
 
-                    {/* Intérieur couverture -> 1re Planche parchemin */}
                     <div
                       className={`absolute inset-0 rounded-xl border-2 border-[#B38836]/80 bg-[#0E1A2C] p-3 ${
                         isRtl ? "rounded-r-2xl" : "rounded-l-2xl"
@@ -1768,7 +1397,7 @@ export default function HistoryExperience() {
                       <div className="h-full w-full overflow-hidden rounded-md border border-[#C5AF87]">
                         {renderIllustrationPage(
                           spreads[0],
-                          0.15,
+                          0.2,
                           isRtl ? "left" : "right"
                         )}
                       </div>
@@ -1779,7 +1408,7 @@ export default function HistoryExperience() {
             </div>
           </div>
 
-          {/* ==================== VERSION MOBILE / TABLETTE : LIVRE PARCHEMIN ==================== */}
+          {/* ==================== MOBILE / TABLETTE : LIVRE PARCHEMIN ==================== */}
           <div
             className="relative z-10 w-full max-w-md lg:hidden"
             style={{ perspective: "1400px" }}
@@ -1819,12 +1448,7 @@ export default function HistoryExperience() {
                 </div>
 
                 <div className="overflow-y-auto rounded-lg">
-                  {renderStoryPage(
-                    visualSpread,
-                    drawProgress,
-                    true,
-                    isRtl ? "right" : "left"
-                  )}
+                  {renderStoryPage(visualSpread, isRtl ? "right" : "left")}
                 </div>
               </div>
             )}
