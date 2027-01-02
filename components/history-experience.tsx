@@ -7,6 +7,10 @@ import {
   KhatamPatternOverlay,
   LyceeEmblem,
 } from "@/components/constantine-motifs";
+import {
+  AntiqueEngravingPlate,
+  FinaleAntiquePlate,
+} from "@/components/history-plates";
 import FloatingVisitorAi from "@/components/floating-visitor-ai";
 import {
   HISTORY_ACTS,
@@ -170,298 +174,6 @@ function parchmentStyle(gutterSide: "left" | "right"): React.CSSProperties {
   };
 }
 
-/**
- * Planches gravées à l'encre ancienne sur papier parchemin (page Illustration)
- */
-function AntiqueEngravingPlate({
-  actId,
-  progress,
-  activeStepIndex,
-}: {
-  actId: HistoryActId;
-  progress: number;
-  activeStepIndex: number;
-}) {
-  const p = Math.min(1, Math.max(0, progress));
-  const ink = ACT_INK[actId];
-
-  if (actId === "mathematiques") {
-    const spiralOffset = 680 * (1 - p);
-    const orbitAngle = p * 220;
-
-    return (
-      <svg viewBox="0 0 420 330" fill="none" className="h-full w-full">
-        <rect x="14" y="14" width="392" height="302" stroke="#8C6223" strokeOpacity="0.45" strokeWidth="1" />
-        <rect x="19" y="19" width="382" height="292" stroke="#8C6223" strokeOpacity="0.25" strokeWidth="0.7" />
-
-        <g stroke={ink.primary} strokeOpacity="0.12" strokeWidth="0.7">
-          {[65, 125, 185, 245].map((y) => (
-            <line key={`mh-${y}`} x1="28" y1={y} x2="392" y2={y} />
-          ))}
-          {[80, 150, 220, 290, 360].map((x) => (
-            <line key={`mv-${x}`} x1={x} y1="28" x2={x} y2="302" />
-          ))}
-        </g>
-
-        <g stroke="#8C6223" strokeOpacity={0.35 + p * 0.45} strokeWidth="1.2">
-          <rect x="65" y="62" width="290" height="180" />
-          <line x1="245" y1="62" x2="245" y2="242" />
-          <line x1="245" y1="173" x2="355" y2="173" />
-          <line x1="288" y1="173" x2="288" y2="242" />
-        </g>
-
-        <path
-          d="M65 242 A180 180 0 0 1 245 62 A110 110 0 0 1 355 172 A68 68 0 0 1 287 240 A42 42 0 0 1 245 198 A26 26 0 0 1 271 172"
-          stroke={ink.primary}
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeDasharray="680"
-          strokeDashoffset={spiralOffset}
-        />
-
-        <g transform={`translate(210, 166) rotate(${orbitAngle})`}>
-          <circle
-            r="72"
-            stroke="#8C6223"
-            strokeOpacity={activeStepIndex >= 2 ? 0.7 : 0.25}
-            strokeWidth="1.15"
-            strokeDasharray="4 4"
-          />
-          <line
-            x1="0"
-            y1="0"
-            x2="72"
-            y2="0"
-            stroke={ink.primary}
-            strokeOpacity={activeStepIndex >= 2 ? 0.85 : 0.25}
-            strokeWidth="1.3"
-          />
-          <circle cx="72" cy="0" r="4" fill="#8C6223" />
-        </g>
-
-        <text x="36" y="45" fill={ink.primary} fillOpacity={activeStepIndex === 0 ? 1 : 0.35} fontSize="11.5" fontFamily="monospace">
-          φ = (1 + √5) / 2
-        </text>
-        <text x="262" y="45" fill="#8C6223" fillOpacity={activeStepIndex === 1 ? 1 : 0.35} fontSize="11.5" fontFamily="monospace">
-          ax² + bx + c = 0
-        </text>
-        <text x="36" y="294" fill={ink.primary} fillOpacity={activeStepIndex === 2 ? 1 : 0.35} fontSize="12" fontFamily="monospace">
-          e^(iπ) + 1 = 0
-        </text>
-        <text x="228" y="294" fill="#4A3520" fillOpacity={activeStepIndex === 3 ? 1 : 0.35} fontSize="11.5" fontFamily="monospace">
-          ∀n∈ℕ, P(n)⇒P(n+1)
-        </text>
-      </svg>
-    );
-  }
-
-  if (actId === "constantine") {
-    const cableOffset = 560 * (1 - p);
-    const astrolabeRotate = p * 160;
-
-    return (
-      <svg viewBox="0 0 420 330" fill="none" className="h-full w-full">
-        <rect x="14" y="14" width="392" height="302" stroke="#8C6223" strokeOpacity="0.45" strokeWidth="1" />
-        <rect x="19" y="19" width="382" height="292" stroke="#0E5A54" strokeOpacity="0.22" strokeWidth="0.7" />
-
-        <g transform={`translate(210, 114) rotate(${astrolabeRotate})`}>
-          <circle r="68" stroke="#8C6223" strokeOpacity={activeStepIndex === 0 ? 0.9 : 0.3} strokeWidth="1.2" />
-          <circle r="49" stroke={ink.primary} strokeOpacity={activeStepIndex === 0 ? 0.9 : 0.3} strokeWidth="1" strokeDasharray="4 4" />
-          <rect x="-34" y="-34" width="68" height="68" stroke="#8C6223" strokeOpacity="0.42" strokeWidth="0.9" />
-          <rect x="-34" y="-34" width="68" height="68" transform="rotate(45)" stroke={ink.primary} strokeOpacity="0.45" strokeWidth="0.9" />
-          <circle cx="0" cy="-68" r="3.5" fill="#8C6223" />
-          <circle cx="68" cy="0" r="3" fill={ink.primary} />
-        </g>
-
-        <g stroke="#8C6223" strokeOpacity={activeStepIndex >= 1 ? 0.78 : 0.22} strokeWidth="1.25">
-          {[82, 210, 338].map((cx) => (
-            <path
-              key={cx}
-              d={`M${cx - 54} 288 V240 C${cx - 54} 228 ${cx - 42} 223 ${cx - 33} 226 C${cx - 33} 214 ${cx - 19} 209 ${cx - 10} 215 C${cx - 6} 207 ${cx - 3} 205 ${cx} 211 C${cx + 3} 205 ${cx + 6} 207 ${cx + 10} 215 C${cx + 19} 209 ${cx + 33} 214 ${cx + 33} 226 C${cx + 42} 223 ${cx + 54} 228 ${cx + 54} 240 V288`}
-            />
-          ))}
-        </g>
-
-        <g>
-          <path d="M84 288 V124 H98 V288" stroke={ink.primary} strokeOpacity="0.7" strokeWidth="1.3" />
-          <path d="M322 288 V124 H336 V288" stroke={ink.primary} strokeOpacity="0.7" strokeWidth="1.3" />
-          <line x1="28" y1="220" x2="392" y2="220" stroke="#5C3A1B" strokeOpacity="0.75" strokeWidth="1.7" />
-          <path
-            d="M28 196 Q62 172 91 128 C138 202 174 214 210 214 C246 214 282 202 329 128 Q358 172 392 196"
-            stroke={ink.primary}
-            strokeWidth="2.4"
-            strokeDasharray="560"
-            strokeDashoffset={cableOffset}
-          />
-          {[120, 150, 180, 210, 240, 270, 300].map((x, idx) => {
-            const norm = (x - 210) / 119;
-            const y = 214 - Math.pow(norm, 2) * 82;
-            return (
-              <line
-                key={x}
-                x1={x}
-                y1={y}
-                x2={x}
-                y2="220"
-                stroke="#8C6223"
-                strokeOpacity={p > idx * 0.12 ? 0.72 : 0.15}
-                strokeWidth="1"
-              />
-            );
-          })}
-        </g>
-
-        <text x="210" y="307" textAnchor="middle" fill={ink.primary} fontSize="10.5" fontFamily="monospace">
-          y = a · cosh(x / a) · Rhumel · Constantine
-        </text>
-      </svg>
-    );
-  }
-
-  if (actId === "sadek-hamani") {
-    const inkOffset = 720 * (1 - p);
-    const haloRadius = 46 + p * 42;
-
-    return (
-      <svg viewBox="0 0 420 330" fill="none" className="h-full w-full">
-        <rect x="14" y="14" width="392" height="302" stroke="#8C6223" strokeOpacity="0.5" strokeWidth="1" />
-        <rect x="19" y="19" width="382" height="292" stroke="#8C6223" strokeOpacity="0.25" strokeWidth="0.7" />
-
-        <circle cx="210" cy="156" r={haloRadius} fill="#C49A45" fillOpacity={0.09 + p * 0.1} />
-        <circle cx="210" cy="156" r={haloRadius + 22} stroke="#8C6223" strokeOpacity="0.28" strokeDasharray="4 6" />
-
-        <path
-          d="M74 282 V134 C74 114 92 104 110 110 C112 86 140 74 162 86 C174 64 196 58 210 70 C224 58 246 64 258 86 C280 74 308 86 310 110 C328 104 346 114 346 134 V282"
-          stroke="#7A4D1F"
-          strokeOpacity="0.75"
-          strokeWidth="1.5"
-        />
-        <line x1="58" y1="282" x2="362" y2="282" stroke="#8C6223" strokeOpacity="0.55" strokeWidth="1.2" />
-
-        <path
-          d="M46 258 C110 242 120 194 168 184 C202 176 218 202 252 192 C300 178 318 122 374 96"
-          stroke="#8C6223"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeDasharray="720"
-          strokeDashoffset={inkOffset}
-        />
-
-        <g transform="translate(210, 170)">
-          <path
-            d="M0 24 C-18 14 -48 14 -66 22 V-24 C-48 -32 -18 -32 0 -20 C18 -32 48 -32 66 -24 V22 C48 14 18 14 0 24 Z"
-            fill="#F7EFE0"
-            stroke="#5C3A1B"
-            strokeWidth="1.5"
-          />
-          <line x1="0" y1="-20" x2="0" y2="24" stroke="#8C6223" strokeWidth="1.2" />
-          {[-8, 0, 8].map((ly, idx) => (
-            <g key={ly} stroke="#5C3A1B" strokeOpacity={activeStepIndex >= idx ? 0.85 : 0.25} strokeWidth="1.1">
-              <line x1="-50" y1={ly} x2="-14" y2={ly} />
-              <line x1="14" y1={ly} x2="50" y2={ly} />
-            </g>
-          ))}
-        </g>
-
-        <text x="210" y="250" textAnchor="middle" fill="#5C3A1B" fontSize="14.5" fontFamily="Georgia, serif" fontStyle="italic">
-          El Tarbiya wa El Taâlim
-        </text>
-        <text x="210" y="270" textAnchor="middle" fill="#8C6223" fontSize="10" fontFamily="monospace">
-          SADEK HAMANI · CONSTANTINE
-        </text>
-      </svg>
-    );
-  }
-
-  // Acte IV : Lycée Régional
-  const rayProgress = 420 * (1 - p);
-
-  return (
-    <svg viewBox="0 0 420 330" fill="none" className="h-full w-full">
-      <rect x="14" y="14" width="392" height="302" stroke="#8C6223" strokeOpacity="0.48" strokeWidth="1" />
-      <rect x="19" y="19" width="382" height="292" stroke="#132944" strokeOpacity="0.22" strokeWidth="0.7" />
-
-      {[
-        { x: 58, y: 74, label: "Béjaïa" },
-        { x: 118, y: 48, label: "Jijel" },
-        { x: 312, y: 52, label: "Annaba" },
-        { x: 364, y: 114, label: "Tébessa" },
-        { x: 336, y: 234, label: "Illizi" },
-        { x: 96, y: 238, label: "Biskra" },
-        { x: 58, y: 158, label: "Sétif" },
-      ].map((pt) => (
-        <g key={pt.label}>
-          <path
-            d={`M${pt.x} ${pt.y} Q${(pt.x + 210) / 2} ${(pt.y + 148) / 2 - 14} 210 148`}
-            stroke="#0F6A62"
-            strokeOpacity="0.52"
-            strokeWidth="1.35"
-            strokeDasharray="420"
-            strokeDashoffset={rayProgress}
-          />
-          <circle cx={pt.x} cy={pt.y} r="3.5" fill="#9A6B22" />
-          <text x={pt.x} y={pt.y - 8} textAnchor="middle" fill="#2B1C0E" fillOpacity="0.75" fontSize="9.5" fontFamily="monospace">
-            {pt.label}
-          </text>
-        </g>
-      ))}
-
-      <g transform={`translate(210, 148) rotate(${p * 45})`}>
-        <rect x="-32" y="-32" width="64" height="64" fill="#0F6A62" fillOpacity="0.12" stroke="#0F6A62" strokeWidth="1.4" />
-        <rect x="-32" y="-32" width="64" height="64" transform="rotate(45)" fill="#C49A45" fillOpacity="0.14" stroke="#8C6223" strokeWidth="1.4" />
-      </g>
-      <circle cx="210" cy="148" r="19" fill="#0B192C" stroke="#C49A45" strokeWidth="1.8" />
-      <path d="M218 139H203L212 148L203 157H218" stroke="#FAF3E3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-
-      <line x1="50" y1="282" x2="370" y2="282" stroke="#5C3A1B" strokeOpacity="0.22" strokeWidth="2" />
-      <line x1="50" y1="282" x2={50 + 320 * p} y2="282" stroke="#0F6A62" strokeWidth="2.4" />
-      {[
-        { x: 50, yr: "Oct. 2024" },
-        { x: 210, yr: "22 Wilayas" },
-        { x: 370, yr: "★ N°1 Wilaya" },
-      ].map((m, idx) => (
-        <g key={m.yr}>
-          <circle
-            cx={m.x}
-            cy={282}
-            r={activeStepIndex >= idx ? 5.5 : 4}
-            fill={activeStepIndex >= idx ? "#C49A45" : "#FAF3E3"}
-            stroke="#132944"
-            strokeWidth="1.5"
-          />
-          <text x={m.x} y="303" textAnchor="middle" fill="#132944" fontSize="10" fontWeight="700" fontFamily="monospace">
-            {m.yr}
-          </text>
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-function FinaleAntiquePlate({ progress }: { progress: number }) {
-  const strokeOff = 360 * (1 - Math.min(1, progress + 0.35));
-  return (
-    <svg viewBox="0 0 420 330" fill="none" className="h-full w-full">
-      <rect x="14" y="14" width="392" height="302" stroke="#8C6223" strokeOpacity="0.48" strokeWidth="1" />
-      <rect x="19" y="19" width="382" height="292" stroke="#8C6223" strokeOpacity="0.22" strokeWidth="0.7" />
-      {[75, 110, 145, 180, 215, 250].map((y) => (
-        <line key={y} x1="44" y1={y} x2="376" y2={y} stroke="#8C6223" strokeOpacity="0.22" strokeWidth="1" />
-      ))}
-      <path
-        d="M60 212 C115 168 156 206 205 166 C242 134 276 164 320 118"
-        stroke="#0F6A62"
-        strokeWidth="2.3"
-        strokeLinecap="round"
-        strokeDasharray="360"
-        strokeDashoffset={strokeOff}
-      />
-      <text x="210" y="294" textAnchor="middle" fill="#7A4D1F" fontSize="13.5" fontFamily="monospace">
-        CONSTANTINE · 2024 ⟶ ∞
-      </text>
-    </svg>
-  );
-}
-
 export default function HistoryExperience() {
   const [locale, setLocale] = useState<Locale>("ar");
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -495,7 +207,7 @@ export default function HistoryExperience() {
 
   const totalSpreads = spreads.length;
   const openUnits = 0.8;
-  const readRatio = 0.56; // 0..0.56 = lecture confortable ; 0.56..1 = tournage 3D fluide
+  const readRatio = 0.56;
   const totalUnits = openUnits + totalSpreads;
 
   useEffect(() => {
@@ -555,7 +267,7 @@ export default function HistoryExperience() {
 
   function jumpToSpread(idx: number) {
     const clamped = Math.min(totalSpreads - 1, Math.max(0, idx));
-    scrollToUnit(openUnits + clamped + 0.42, true);
+    scrollToUnit(openUnits + clamped + 0.44, true);
   }
 
   function jumpToAct(actId: HistoryActId) {
@@ -573,7 +285,7 @@ export default function HistoryExperience() {
     );
     if (idx >= 0) {
       setTimeout(() => {
-        scrollToUnit(openUnits + idx + 0.42, false);
+        scrollToUnit(openUnits + idx + 0.44, false);
       }, 60);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -585,7 +297,7 @@ export default function HistoryExperience() {
 
   const plateProgress =
     openProgress < 1
-      ? 0
+      ? 0.25
       : spreadIndex === totalSpreads - 1
       ? Math.min(1, spreadUnit / 0.75)
       : Math.min(1, spreadUnit / readRatio);
@@ -641,14 +353,7 @@ export default function HistoryExperience() {
     ? Math.round(5 + ratioRead * 9)
     : Math.round(14 - ratioRead * 9);
 
-  function getActInkProgress(spread: BookSpread, localP: number) {
-    if (spread.kind !== "step") return localP;
-    return (
-      (spread.stepIndexInAct + Math.max(0.3, localP)) / spread.actStepsCount
-    );
-  }
-
-  /* Page Illustration (Parchemin + Planche gravée) */
+  /* Page Illustration : 1 planche gravée unique par page */
   function renderIllustrationPage(
     spread: BookSpread,
     localP: number,
@@ -710,9 +415,9 @@ export default function HistoryExperience() {
 
         <div className="my-2 min-h-[210px] flex-1">
           <AntiqueEngravingPlate
+            stepId={spread.step.id}
             actId={act.id}
-            progress={getActInkProgress(spread, localP)}
-            activeStepIndex={spread.stepIndexInAct}
+            progress={Math.min(1, Math.max(0.28, localP))}
           />
         </div>
 
@@ -723,11 +428,8 @@ export default function HistoryExperience() {
     );
   }
 
-  /* Page d'Écriture riche en informations (sans stylet) */
-  function renderStoryPage(
-    spread: BookSpread,
-    gutterSide: "left" | "right"
-  ) {
+  /* Page d'Écriture riche en informations */
+  function renderStoryPage(spread: BookSpread, gutterSide: "left" | "right") {
     if (spread.kind === "finale") {
       return (
         <div
@@ -834,7 +536,6 @@ export default function HistoryExperience() {
         style={parchmentStyle(gutterSide)}
         className="relative flex h-full w-full flex-col justify-between overflow-y-auto p-5 text-[#231A11] sm:p-7"
       >
-        {/* Filet d'encadrement d'ouvrage ancien */}
         <div className="pointer-events-none absolute inset-3 rounded-lg border border-[#8C6223]/25" />
 
         <div className="relative z-10">
@@ -874,7 +575,6 @@ export default function HistoryExperience() {
             {body}
           </p>
 
-          {/* Encadré Repères & Faits clés (remplace l'ancien stylet) */}
           <div className="mt-3.5 rounded-xl border border-[#8C6223]/30 bg-[#EFE2C6]/70 px-3.5 py-3 shadow-inner">
             <p
               style={{ color: ink.primary }}
@@ -903,7 +603,6 @@ export default function HistoryExperience() {
           </div>
         </div>
 
-        {/* Annotation manuscrite en marge */}
         <div className="relative z-10 mt-3">
           <div className="rounded-lg border border-dashed border-[#8C6223]/50 bg-[#EAE0C8]/75 px-3 py-2 text-[#5B3D1A]">
             <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#8C6223]">
@@ -923,7 +622,7 @@ export default function HistoryExperience() {
     );
   }
 
-  /* Couverture extérieure : Vieux cuir bleu nuit gaufré à l'or + coins laiton */
+  /* Couverture extérieure : cuir bleu nuit gaufré à l'or */
   function renderLeatherFrontCover() {
     return (
       <div
@@ -1006,7 +705,6 @@ export default function HistoryExperience() {
       style={bodyFontStyle}
       className="min-h-screen bg-[#07111F] text-[#FAF7F0]"
     >
-      {/* Barre de progression en haut */}
       <div className="fixed left-0 top-0 z-[90] h-[3px] w-full bg-transparent">
         <div
           style={{ width: `${globalProgress}%` }}
@@ -1014,7 +712,6 @@ export default function HistoryExperience() {
         />
       </div>
 
-      {/* En-tête opaque toujours parfaitement lisible */}
       <header className="sticky top-0 z-[70] border-b border-[#C49A45]/35 bg-[#0B192C]/95 text-[#FAF7F0] shadow-[0_10px_30px_-8px_rgba(4,12,24,0.65)] backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link
@@ -1089,7 +786,6 @@ export default function HistoryExperience() {
         </div>
       </header>
 
-      {/* PISTE DE SCROLL */}
       <div
         ref={trackRef}
         style={{ height: `${Math.round((totalUnits + 0.6) * 85)}vh` }}
@@ -1121,23 +817,12 @@ export default function HistoryExperience() {
                 transformStyle: "preserve-3d",
               }}
             >
-              {/* Ombre portée douce sous le livre */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -bottom-7 rounded-[50%] bg-black/70 blur-2xl transition-all duration-300"
                 style={{
-                  left:
-                    openProgress < 0.35
-                      ? isRtl
-                        ? "4%"
-                        : "48%"
-                      : "3%",
-                  right:
-                    openProgress < 0.35
-                      ? isRtl
-                        ? "48%"
-                        : "4%"
-                      : "3%",
+                  left: openProgress < 0.35 ? (isRtl ? "4%" : "48%") : "3%",
+                  right: openProgress < 0.35 ? (isRtl ? "48%" : "4%") : "3%",
                   height: "44px",
                 }}
               />
@@ -1178,12 +863,10 @@ export default function HistoryExperience() {
                 })}
               </div>
 
-              {/* Châssis du livre 3D */}
               <div
                 className="relative h-full w-full"
                 style={{ transformStyle: "preserve-3d" }}
               >
-                {/* Plat cuir + tranche gauche */}
                 {(isRtl || openProgress > 0.5) && (
                   <div
                     aria-hidden="true"
@@ -1204,7 +887,6 @@ export default function HistoryExperience() {
                   </div>
                 )}
 
-                {/* Plat cuir + tranche droite */}
                 {(!isRtl || openProgress > 0.5) && (
                   <div
                     aria-hidden="true"
@@ -1225,7 +907,6 @@ export default function HistoryExperience() {
                   </div>
                 )}
 
-                {/* Dos cuir central */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-y-0 left-1/2 z-10 w-5 -translate-x-1/2 bg-gradient-to-r from-[#091220] via-[#1C2F4A] to-[#091220] shadow-[inset_0_0_10px_rgba(0,0,0,0.85)]"
@@ -1301,7 +982,6 @@ export default function HistoryExperience() {
                       transformStyle: "preserve-3d",
                     }}
                   >
-                    {/* Face avant (0° -> 90°) */}
                     <div
                       className={`absolute inset-0 overflow-hidden border border-[#C5AF87] shadow-[0_12px_32px_rgba(0,0,0,0.35)] ${
                         isRtl ? "rounded-l-md" : "rounded-r-md"
@@ -1314,10 +994,7 @@ export default function HistoryExperience() {
                         pointerEvents: turnProgress <= 0.5 ? "auto" : "none",
                       }}
                     >
-                      {renderStoryPage(
-                        currentSpread,
-                        isRtl ? "right" : "left"
-                      )}
+                      {renderStoryPage(currentSpread, isRtl ? "right" : "left")}
                       {turnProgress > 0.02 && (
                         <div
                           aria-hidden="true"
@@ -1327,7 +1004,6 @@ export default function HistoryExperience() {
                       )}
                     </div>
 
-                    {/* Face arrière (90° -> 180°) */}
                     <div
                       className={`absolute inset-0 overflow-hidden border border-[#C5AF87] shadow-[0_12px_32px_rgba(0,0,0,0.35)] ${
                         isRtl ? "rounded-r-md" : "rounded-l-md"
@@ -1342,7 +1018,7 @@ export default function HistoryExperience() {
                     >
                       {renderIllustrationPage(
                         nextSpread,
-                        0.3,
+                        0.4,
                         isRtl ? "left" : "right"
                       )}
                       {turnProgress < 0.98 && (
@@ -1397,7 +1073,7 @@ export default function HistoryExperience() {
                       <div className="h-full w-full overflow-hidden rounded-md border border-[#C5AF87]">
                         {renderIllustrationPage(
                           spreads[0],
-                          0.2,
+                          0.35,
                           isRtl ? "left" : "right"
                         )}
                       </div>
@@ -1408,7 +1084,7 @@ export default function HistoryExperience() {
             </div>
           </div>
 
-          {/* ==================== MOBILE / TABLETTE : LIVRE PARCHEMIN ==================== */}
+          {/* ==================== MOBILE / TABLETTE ==================== */}
           <div
             className="relative z-10 w-full max-w-md lg:hidden"
             style={{ perspective: "1400px" }}
@@ -1448,13 +1124,20 @@ export default function HistoryExperience() {
                 </div>
 
                 <div className="overflow-y-auto rounded-lg">
+                  <div className="h-[225px]">
+                    {renderIllustrationPage(
+                      visualSpread,
+                      plateProgress,
+                      isRtl ? "left" : "right"
+                    )}
+                  </div>
                   {renderStoryPage(visualSpread, isRtl ? "right" : "left")}
                 </div>
               </div>
             )}
           </div>
 
-          {/* Barre de contrôle discrète sous le livre */}
+          {/* Contrôles sous le livre */}
           <div className="relative z-20 mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
