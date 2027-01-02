@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { Locale } from "@/lib/site-config";
 
-/**
- * Compteur qui défile fluidement jusqu'à sa valeur dès qu'il entre à l'écran
- */
 export function AnimatedCounter({
   end,
   start = 0,
@@ -62,9 +60,6 @@ export function AnimatedCounter({
   );
 }
 
-/**
- * Conteneur d'apparition fluide au défilement
- */
 export function ScrollReveal({
   children,
   delay = 0,
@@ -108,9 +103,6 @@ export function ScrollReveal({
   );
 }
 
-/**
- * Emblème architectural : étoile octogonale Khatam émeraude & or + Sigma
- */
 export function LyceeEmblem({ className = "h-10 w-10" }: { className?: string }) {
   return (
     <svg
@@ -161,9 +153,6 @@ export function LyceeEmblem({ className = "h-10 w-10" }: { className?: string })
   );
 }
 
-/**
- * Motif géométrique Khatam qui défile subtilement en arrière-plan
- */
 export function KhatamPatternOverlay({
   color = "#C49A45",
   accentColor = "#14B8A6",
@@ -225,9 +214,6 @@ export function KhatamPatternOverlay({
   );
 }
 
-/**
- * Champ de symboles mathématiques en lévitation douce
- */
 export function FloatingMathField({
   tone = "dark",
 }: {
@@ -265,9 +251,6 @@ export function FloatingMathField({
   );
 }
 
-/**
- * Couronnement en arc polylobé inspiré du Palais d'Ahmed Bey avec écoinçons zellige colorés
- */
 export function AhmedBeyArchCrown({
   stroke = "#E8C87D",
   accent = "#14B8A6",
@@ -285,49 +268,24 @@ export function AhmedBeyArchCrown({
       preserveAspectRatio="none"
       aria-hidden="true"
     >
-      {/* Cadre Alfiz */}
-      <path
-        d="M8 70V10H312V70"
-        stroke={stroke}
-        strokeWidth="0.9"
-        strokeOpacity="0.4"
-      />
-      {/* Écoinçons colorés discrets */}
-      <path
-        d="M12 14H86L56 36L18 52V14Z"
-        fill={accent}
-        fillOpacity="0.16"
-      />
-      <path
-        d="M308 14H234L264 36L302 52V14Z"
-        fill={accent}
-        fillOpacity="0.16"
-      />
-      {/* Arc polylobé principal */}
+      <path d="M8 70V10H312V70" stroke={stroke} strokeWidth="0.9" strokeOpacity="0.4" />
+      <path d="M12 14H86L56 36L18 52V14Z" fill={accent} fillOpacity="0.16" />
+      <path d="M308 14H234L264 36L302 52V14Z" fill={accent} fillOpacity="0.16" />
       <path
         d="M18 70 C18 55 28 50 38 52 C36 39 49 32 61 37 C63 23 79 17 92 24 C98 12 116 9 128 17 C137 7 151 5 160 13 C169 5 183 7 192 17 C204 9 222 12 228 24 C241 17 257 23 259 37 C271 32 284 39 282 52 C292 50 302 55 302 70"
         stroke={stroke}
         strokeWidth="1.65"
         strokeLinecap="round"
       />
-      {/* Double filet intérieur coloré */}
       <path
         d="M28 70 C30 59 38 55 46 57 C46 45 58 39 69 43 C72 32 86 27 97 33 C104 22 120 20 131 27 C140 18 152 16 160 23 C168 16 180 18 189 27 C200 20 216 22 223 33 C234 27 248 32 251 43 C262 39 274 45 274 57 C282 55 290 59 292 70"
         stroke={accent}
         strokeWidth="0.95"
         strokeOpacity="0.75"
       />
-      {/* Rosaces géométriques dans les écoinçons */}
       {[32, 288].map((rx) => (
         <g key={rx}>
-          <rect
-            x={rx - 5}
-            y="19"
-            width="10"
-            height="10"
-            stroke={stroke}
-            strokeWidth="0.8"
-          />
+          <rect x={rx - 5} y="19" width="10" height="10" stroke={stroke} strokeWidth="0.8" />
           <rect
             x={rx - 5}
             y="19"
@@ -344,9 +302,6 @@ export function AhmedBeyArchCrown({
   );
 }
 
-/**
- * Frise continue d'arches polylobées avec cabochons zellige émeraude & terre cuite
- */
 export function BeyArcadeDivider() {
   return (
     <div className="mx-auto w-full overflow-hidden pt-2" aria-hidden="true">
@@ -356,15 +311,7 @@ export function BeyArcadeDivider() {
         className="h-10 w-full"
         preserveAspectRatio="xMidYMid slice"
       >
-        <line
-          x1="0"
-          y1="46"
-          x2="1200"
-          y2="46"
-          stroke="#C49A45"
-          strokeOpacity="0.4"
-          strokeWidth="1.2"
-        />
+        <line x1="0" y1="46" x2="1200" y2="46" stroke="#C49A45" strokeOpacity="0.4" strokeWidth="1.2" />
         {Array.from({ length: 10 }).map((_, i) => {
           const x = i * 120;
           const gemColor = i % 2 === 0 ? "#14B8A6" : "#D97757";
@@ -378,15 +325,7 @@ export function BeyArcadeDivider() {
               />
               <circle cx="60" cy="29" r="3" fill={gemColor} fillOpacity="0.8" />
               <circle cx="60" cy="29" r="6" stroke={gemColor} strokeOpacity="0.32" strokeWidth="0.8" />
-              <line
-                x1="120"
-                y1="14"
-                x2="120"
-                y2="46"
-                stroke="#C49A45"
-                strokeOpacity="0.28"
-                strokeWidth="0.9"
-              />
+              <line x1="120" y1="14" x2="120" y2="46" stroke="#C49A45" strokeOpacity="0.28" strokeWidth="0.9" />
             </g>
           );
         })}
@@ -395,9 +334,6 @@ export function BeyArcadeDivider() {
   );
 }
 
-/**
- * Rosace zellige tournante discrète pour habiller les sections claires
- */
 export function ZelligeRosette({ className = "h-28 w-28" }: { className?: string }) {
   return (
     <svg
@@ -408,25 +344,8 @@ export function ZelligeRosette({ className = "h-28 w-28" }: { className?: string
     >
       <g transform="translate(60,60)">
         <rect x="-32" y="-32" width="64" height="64" stroke="#C49A45" strokeWidth="1" />
-        <rect
-          x="-32"
-          y="-32"
-          width="64"
-          height="64"
-          transform="rotate(45)"
-          stroke="#0F766E"
-          strokeWidth="1"
-        />
-        <rect
-          x="-22"
-          y="-22"
-          width="44"
-          height="44"
-          transform="rotate(22.5)"
-          stroke="#B85D3B"
-          strokeWidth="0.8"
-          strokeOpacity="0.7"
-        />
+        <rect x="-32" y="-32" width="64" height="64" transform="rotate(45)" stroke="#0F766E" strokeWidth="1" />
+        <rect x="-22" y="-22" width="44" height="44" transform="rotate(22.5)" stroke="#B85D3B" strokeWidth="0.8" strokeOpacity="0.7" />
         <circle r="46" stroke="#C49A45" strokeWidth="0.7" strokeDasharray="3 4" />
         <circle r="10" fill="#0F766E" fillOpacity="0.16" stroke="#C49A45" strokeWidth="1" />
       </g>
@@ -434,17 +353,24 @@ export function ZelligeRosette({ className = "h-28 w-28" }: { className?: string
   );
 }
 
-/**
- * Blueprint interactif du Hero :
- * Pont suspendu de Constantine (tracé animé), rocher, arches du Palais & formules
- */
-export function ConstantineCatenaryCanvas() {
+export function ConstantineCatenaryCanvas({
+  locale = "ar",
+}: {
+  locale?: Locale;
+}) {
   const [cursor, setCursor] = useState({ x: 0.5, y: 0.5, active: false });
 
   const shiftX = (cursor.x - 0.5) * 20;
   const shiftY = (cursor.y - 0.5) * 14;
   const mathX = ((cursor.x - 0.5) * 4).toFixed(2);
   const mathY = (Math.cosh(Number(mathX) / 2.2) * 2.2).toFixed(2);
+
+  const hintText =
+    locale === "ar"
+      ? "مرّر المؤشر لاستكشاف المنظور الهندسي"
+      : locale === "en"
+      ? "Hover to explore the geometric perspective"
+      : "Survolez pour animer la perspective géométrique";
 
   return (
     <div
@@ -457,7 +383,7 @@ export function ConstantineCatenaryCanvas() {
         });
       }}
       onMouseLeave={() => setCursor((prev) => ({ ...prev, active: false }))}
-      className="relative h-full w-full overflow-hidden rounded-2xl border border-[#C49A45]/35 bg-gradient-to-br from-[#0A1A30] via-[#0B1E36] to-[#0D2B38] p-5 shadow-[0_24px_60px_-15px_rgba(4,12,24,0.8)]"
+      className="relative h-full w-full overflow-hidden rounded-2xl border border-[#C49A45]/35 bg-gradient-to-br from-[#0A1A30] via-[#0B1E36] to-[#0D2B38] p-5 shadow-[0_24px_60px_-15px_rgba(4,12,24,0.85)]"
     >
       <KhatamPatternOverlay
         color="#C49A45"
@@ -466,7 +392,6 @@ export function ConstantineCatenaryCanvas() {
         patternId="khatam-hero-canvas"
       />
 
-      {/* Lueur zellige émeraude + or en fond */}
       <div
         aria-hidden="true"
         className="animate-ambient-orb pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#14B8A6]/20 blur-3xl"
@@ -476,8 +401,10 @@ export function ConstantineCatenaryCanvas() {
         className="animate-ambient-orb pointer-events-none absolute -bottom-16 -left-10 h-44 w-44 rounded-full bg-[#D97757]/15 blur-3xl"
       />
 
-      {/* En-tête technique */}
-      <div className="relative z-10 flex items-center justify-between border-b border-[#C49A45]/25 pb-3 font-mono text-[11px] text-[#E8C87D]">
+      <div
+        dir="ltr"
+        className="relative z-10 flex items-center justify-between border-b border-[#C49A45]/25 pb-3 font-mono text-[11px] text-[#E8C87D]"
+      >
         <span className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[#14B8A6] shadow-[0_0_8px_#14B8A6]" />
           CONSTANTINE · 36.365° N, 6.614° E
@@ -487,7 +414,6 @@ export function ConstantineCatenaryCanvas() {
         </span>
       </div>
 
-      {/* Gravure géométrique animée */}
       <svg
         viewBox="0 0 540 340"
         fill="none"
@@ -505,7 +431,6 @@ export function ConstantineCatenaryCanvas() {
           </linearGradient>
         </defs>
 
-        {/* Repère orthonormé fin */}
         <g stroke="#C49A45" strokeOpacity="0.14" strokeWidth="0.7">
           {[60, 120, 180, 240, 300].map((y) => (
             <line key={`h-${y}`} x1="20" y1={y} x2="520" y2={y} />
@@ -515,23 +440,9 @@ export function ConstantineCatenaryCanvas() {
           ))}
         </g>
 
-        {/* Silhouette abstraite du Rocher & des Gorges du Rhumel */}
-        <path
-          d="M20 324 L62 248 L122 252 L176 324 Z"
-          fill="url(#gorgeShadow)"
-          stroke="#14B8A6"
-          strokeOpacity="0.22"
-          strokeWidth="0.9"
-        />
-        <path
-          d="M364 324 L418 252 L478 248 L520 324 Z"
-          fill="url(#gorgeShadow)"
-          stroke="#D97757"
-          strokeOpacity="0.24"
-          strokeWidth="0.9"
-        />
+        <path d="M20 324 L62 248 L122 252 L176 324 Z" fill="url(#gorgeShadow)" stroke="#14B8A6" strokeOpacity="0.22" strokeWidth="0.9" />
+        <path d="M364 324 L418 252 L478 248 L520 324 Z" fill="url(#gorgeShadow)" stroke="#D97757" strokeOpacity="0.24" strokeWidth="0.9" />
 
-        {/* Galerie d'arches polylobées en arrière-plan */}
         <g
           transform={`translate(${shiftX * 0.35}, ${shiftY * 0.35})`}
           stroke="#14B8A6"
@@ -546,49 +457,28 @@ export function ConstantineCatenaryCanvas() {
           ))}
         </g>
 
-        {/* Pylônes & câbles du pont suspendu */}
         <g
           transform={`translate(${shiftX * 0.65}, ${shiftY * 0.5})`}
           stroke="#E8C87D"
           strokeWidth="1.25"
         >
-          {/* Pylône gauche */}
           <path d="M104 312 V68 H124 V312" strokeOpacity="0.8" />
           <path d="M104 114 C104 102 124 102 124 114" stroke="#14B8A6" />
           <line x1="97" y1="68" x2="131" y2="68" strokeWidth="1.8" />
 
-          {/* Pylône droit */}
           <path d="M416 312 V68 H436 V312" strokeOpacity="0.8" />
           <path d="M416 114 C416 102 436 102 436 114" stroke="#D97757" />
           <line x1="409" y1="68" x2="443" y2="68" strokeWidth="1.8" />
 
-          {/* Tablier */}
-          <line
-            x1="24"
-            y1="210"
-            x2="516"
-            y2="210"
-            stroke="url(#goldEmeraldLine)"
-            strokeWidth="2"
-          />
-          <line
-            x1="24"
-            y1="216"
-            x2="516"
-            y2="216"
-            stroke="#C49A45"
-            strokeOpacity="0.35"
-            strokeWidth="0.9"
-          />
+          <line x1="24" y1="210" x2="516" y2="210" stroke="url(#goldEmeraldLine)" strokeWidth="2" />
+          <line x1="24" y1="216" x2="516" y2="216" stroke="#C49A45" strokeOpacity="0.35" strokeWidth="0.9" />
 
-          {/* Câble principal animé (tracé à l'ouverture) */}
           <path
             d="M24 176 Q72 142 114 76 C175 186 225 204 270 204 C315 204 365 186 426 76 Q468 142 516 176"
             stroke="url(#goldEmeraldLine)"
             strokeWidth="2.4"
             className="animate-draw-cable"
           />
-          {/* Impulsion lumineuse qui circule sur la chaînette */}
           <path
             d="M24 176 Q72 142 114 76 C175 186 225 204 270 204 C315 204 365 186 426 76 Q468 142 516 176"
             stroke="#FAF7F0"
@@ -597,7 +487,6 @@ export function ConstantineCatenaryCanvas() {
             className="animate-flow-arc"
           />
 
-          {/* Suspentes & points échantillonnés */}
           {[
             { x: 144, y: 124 },
             { x: 174, y: 162 },
@@ -619,17 +508,11 @@ export function ConstantineCatenaryCanvas() {
                 strokeOpacity="0.55"
                 strokeWidth="0.95"
               />
-              <circle
-                cx={pt.x}
-                cy={pt.y}
-                r="2.4"
-                fill={idx % 2 === 0 ? "#F3D689" : "#5EEAD4"}
-              />
+              <circle cx={pt.x} cy={pt.y} r="2.4" fill={idx % 2 === 0 ? "#F3D689" : "#5EEAD4"} />
             </g>
           ))}
         </g>
 
-        {/* Cercles du Nombre d'Or & annotations mathématiques */}
         <g
           transform={`translate(${shiftX * -0.4}, ${shiftY * -0.4})`}
           stroke="#FAF7F0"
@@ -647,19 +530,15 @@ export function ConstantineCatenaryCanvas() {
           φ ≈ 1.61803…
         </text>
 
-        {/* Point focal pulsant au sommet de la chaînette */}
         <circle cx="270" cy="204" r="6" fill="#14B8A6" className="animate-beacon-wave" />
         <circle cx="270" cy="204" r="3" fill="#FAF7F0" />
       </svg>
 
-      {/* Légende mathématique temps réel */}
-      <div className="relative z-10 mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#C49A45]/25 pt-3 font-mono text-[11px] text-[#E8C87D]">
-        <span>
-          {cursor.active
-            ? `M(${mathX} ; ${mathY}) · D₈ zellige`
-            : "Survolez pour animer la perspective géométrique"}
+      <div className="relative z-10 mt-2 flex items-center justify-between gap-2 border-t border-[#C49A45]/25 pt-3 font-mono text-[11px] text-[#E8C87D]">
+        <span className="truncate">
+          {cursor.active ? `M(${mathX} ; ${mathY}) · D₈` : hintText}
         </span>
-        <span className="text-[#5EEAD4]/85">Daksi Abdeslam · 2024</span>
+        <span className="shrink-0 text-[#5EEAD4]/85">Daksi · 2024</span>
       </div>
     </div>
   );
@@ -667,10 +546,12 @@ export function ConstantineCatenaryCanvas() {
 
 type WilayaNode = {
   code: string;
-  nameFr: string;
   nameAr: string;
-  zoneFr: string;
+  nameFr: string;
+  nameEn: string;
   zoneAr: string;
+  zoneFr: string;
+  zoneEn: string;
   x: number;
   y: number;
   dx: number;
@@ -682,41 +563,73 @@ type WilayaNode = {
 
 const EAST_ALGERIA_WILAYAS: WilayaNode[] = [
   // Littoral Méditerranéen
-  { code: "06", nameFr: "Béjaïa", nameAr: "بجاية", zoneFr: "Littoral", zoneAr: "الساحل", x: 131, y: 84, dx: -9, dy: -6, anchor: "end", color: "#5EEAD4" },
-  { code: "18", nameFr: "Jijel", nameAr: "جيجل", zoneFr: "Littoral", zoneAr: "الساحل", x: 202, y: 78, dx: 0, dy: -11, anchor: "middle", color: "#5EEAD4" },
-  { code: "21", nameFr: "Skikda", nameAr: "سكيكدة", zoneFr: "Littoral", zoneAr: "الساحل", x: 316, y: 75, dx: 4, dy: -11, anchor: "middle", color: "#5EEAD4" },
-  { code: "23", nameFr: "Annaba", nameAr: "عنابة", zoneFr: "Littoral", zoneAr: "الساحل", x: 401, y: 73, dx: 0, dy: -11, anchor: "middle", color: "#5EEAD4" },
-  { code: "36", nameFr: "El Tarf", nameAr: "الطارف", zoneFr: "Littoral", zoneAr: "الساحل", x: 456, y: 82, dx: 9, dy: 11, anchor: "start", color: "#5EEAD4" },
+  { code: "06", nameAr: "بجاية", nameFr: "Béjaïa", nameEn: "Bejaia", zoneAr: "الساحل", zoneFr: "Littoral", zoneEn: "Coastline", x: 131, y: 84, dx: -9, dy: -6, anchor: "end", color: "#5EEAD4" },
+  { code: "18", nameAr: "جيجل", nameFr: "Jijel", nameEn: "Jijel", zoneAr: "الساحل", zoneFr: "Littoral", zoneEn: "Coastline", x: 202, y: 78, dx: 0, dy: -11, anchor: "middle", color: "#5EEAD4" },
+  { code: "21", nameAr: "سكيكدة", nameFr: "Skikda", nameEn: "Skikda", zoneAr: "الساحل", zoneFr: "Littoral", zoneEn: "Coastline", x: 316, y: 75, dx: 4, dy: -11, anchor: "middle", color: "#5EEAD4" },
+  { code: "23", nameAr: "عنابة", nameFr: "Annaba", nameEn: "Annaba", zoneAr: "الساحل", zoneFr: "Littoral", zoneEn: "Coastline", x: 401, y: 73, dx: 0, dy: -11, anchor: "middle", color: "#5EEAD4" },
+  { code: "36", nameAr: "الطارف", nameFr: "El Tarf", nameEn: "El Tarf", zoneAr: "الساحل", zoneFr: "Littoral", zoneEn: "Coastline", x: 456, y: 82, dx: 9, dy: 11, anchor: "start", color: "#5EEAD4" },
 
   // Cœur Constantinois & Tell Est
-  { code: "25", nameFr: "Constantine", nameAr: "قسنطينة", zoneFr: "Pôle Régional", zoneAr: "القطب الجهوي", x: 286, y: 113, dx: 0, dy: -18, anchor: "middle", color: "#F3D689", isHub: true },
-  { code: "43", nameFr: "Mila", nameAr: "ميلة", zoneFr: "Tell Est", zoneAr: "التل الشرقي", x: 251, y: 106, dx: -9, dy: 3, anchor: "end", color: "#E8C87D" },
-  { code: "24", nameFr: "Guelma", nameAr: "قالمة", zoneFr: "Tell Est", zoneAr: "التل الشرقي", x: 368, y: 105, dx: 9, dy: -2, anchor: "start", color: "#E8C87D" },
-  { code: "41", nameFr: "Souk Ahras", nameAr: "سوق أهراس", zoneFr: "Tell Est", zoneAr: "التل الشرقي", x: 420, y: 119, dx: 9, dy: 4, anchor: "start", color: "#E8C87D" },
-  { code: "19", nameFr: "Sétif", nameAr: "سطيف", zoneFr: "Hauts Plateaux", zoneAr: "الهضاب العليا", x: 166, y: 126, dx: -9, dy: -3, anchor: "end", color: "#E8C87D" },
-  { code: "34", nameFr: "B.B. Arréridj", nameAr: "برج بوعريريج", zoneFr: "Hauts Plateaux", zoneAr: "الهضاب العليا", x: 101, y: 135, dx: 0, dy: -10, anchor: "middle", color: "#E8C87D" },
+  { code: "25", nameAr: "قسنطينة", nameFr: "Constantine", nameEn: "Constantine", zoneAr: "القطب الجهوي", zoneFr: "Pôle Régional", zoneEn: "Regional Hub", x: 286, y: 113, dx: 0, dy: -18, anchor: "middle", color: "#F3D689", isHub: true },
+  { code: "43", nameAr: "ميلة", nameFr: "Mila", nameEn: "Mila", zoneAr: "التل الشرقي", zoneFr: "Tell Est", zoneEn: "Eastern Tell", x: 251, y: 106, dx: -9, dy: 3, anchor: "end", color: "#E8C87D" },
+  { code: "24", nameAr: "قالمة", nameFr: "Guelma", nameEn: "Guelma", zoneAr: "التل الشرقي", zoneFr: "Tell Est", zoneEn: "Eastern Tell", x: 368, y: 105, dx: 9, dy: -2, anchor: "start", color: "#E8C87D" },
+  { code: "41", nameAr: "سوق أهراس", nameFr: "Souk Ahras", nameEn: "Souk Ahras", zoneAr: "التل الشرقي", zoneFr: "Tell Est", zoneEn: "Eastern Tell", x: 420, y: 119, dx: 9, dy: 4, anchor: "start", color: "#E8C87D" },
+  { code: "19", nameAr: "سطيف", nameFr: "Sétif", nameEn: "Setif", zoneAr: "الهضاب العليا", zoneFr: "Hauts Plateaux", zoneEn: "High Plateaus", x: 166, y: 126, dx: -9, dy: -3, anchor: "end", color: "#E8C87D" },
+  { code: "34", nameAr: "برج بوعريريج", nameFr: "B.B. Arréridj", nameEn: "B.B. Arreridj", zoneAr: "الهضاب العليا", zoneFr: "Hauts Plateaux", zoneEn: "High Plateaus", x: 101, y: 135, dx: 0, dy: -10, anchor: "middle", color: "#E8C87D" },
 
   // Hauts Plateaux & Aurès
-  { code: "28", nameFr: "M’Sila", nameAr: "المسيلة", zoneFr: "Hauts Plateaux", zoneAr: "الهضاب العليا", x: 79, y: 163, dx: 9, dy: 4, anchor: "start", color: "#E8C87D" },
-  { code: "04", nameFr: "O. El Bouaghi", nameAr: "أم البواقي", zoneFr: "Hauts Plateaux", zoneAr: "الهضاب العليا", x: 336, y: 150, dx: 9, dy: 3, anchor: "start", color: "#E8C87D" },
-  { code: "05", nameFr: "Batna", nameAr: "باتنة", zoneFr: "Aurès", zoneAr: "الأوراس", x: 242, y: 174, dx: -9, dy: 4, anchor: "end", color: "#F59E0B" },
-  { code: "40", nameFr: "Khenchela", nameAr: "خنشلة", zoneFr: "Aurès", zoneAr: "الأوراس", x: 339, y: 183, dx: 0, dy: 15, anchor: "middle", color: "#F59E0B" },
-  { code: "12", nameFr: "Tébessa", nameAr: "تبسة", zoneFr: "Aurès & Est", zoneAr: "الشرق", x: 437, y: 185, dx: 9, dy: 4, anchor: "start", color: "#F59E0B" },
+  { code: "28", nameAr: "المسيلة", nameFr: "M’Sila", nameEn: "M’Sila", zoneAr: "الهضاب العليا", zoneFr: "Hauts Plateaux", zoneEn: "High Plateaus", x: 79, y: 163, dx: 9, dy: 4, anchor: "start", color: "#E8C87D" },
+  { code: "04", nameAr: "أم البواقي", nameFr: "O. El Bouaghi", nameEn: "O. El Bouaghi", zoneAr: "الهضاب العليا", zoneFr: "Hauts Plateaux", zoneEn: "High Plateaus", x: 336, y: 150, dx: 9, dy: 3, anchor: "start", color: "#E8C87D" },
+  { code: "05", nameAr: "باتنة", nameFr: "Batna", nameEn: "Batna", zoneAr: "الأوراس", zoneFr: "Aurès", zoneEn: "Aures", x: 242, y: 174, dx: -9, dy: 4, anchor: "end", color: "#F59E0B" },
+  { code: "40", nameAr: "خنشلة", nameFr: "Khenchela", nameEn: "Khenchela", zoneAr: "الأوراس", zoneFr: "Aurès", zoneEn: "Aures", x: 339, y: 183, dx: 0, dy: 15, anchor: "middle", color: "#F59E0B" },
+  { code: "12", nameAr: "تبسة", nameFr: "Tébessa", nameEn: "Tebessa", zoneAr: "الشرق", zoneFr: "Aurès & Est", zoneEn: "East", x: 437, y: 185, dx: 9, dy: 4, anchor: "start", color: "#F59E0B" },
 
-  // Portes du Sahara & Sud-Est
-  { code: "07", nameFr: "Biskra", nameAr: "بسكرة", zoneFr: "Ziban / Sud-Est", zoneAr: "الزيبان والجنوب الشرقي", x: 198, y: 226, dx: -9, dy: 4, anchor: "end", color: "#E68A68" },
-  { code: "57", nameFr: "El M’Ghair", nameAr: "المغير", zoneFr: "Sud-Est", zoneAr: "الجنوب الشرقي", x: 217, y: 294, dx: -9, dy: 4, anchor: "end", color: "#E68A68" },
-  { code: "39", nameFr: "El Oued", nameAr: "الوادي", zoneFr: "Souf / Sud-Est", zoneAr: "وادي سوف", x: 311, y: 338, dx: 9, dy: 4, anchor: "start", color: "#E68A68" },
-  { code: "55", nameFr: "Touggourt", nameAr: "تقرت", zoneFr: "Sud-Est", zoneAr: "الجنوب الشرقي", x: 231, y: 358, dx: -9, dy: 4, anchor: "end", color: "#E68A68" },
-  { code: "30", nameFr: "Ouargla", nameAr: "ورقلة", zoneFr: "Sud-Est", zoneAr: "الجنوب الشرقي", x: 157, y: 444, dx: 9, dy: 4, anchor: "start", color: "#E68A68" },
+  // Portes du Sahara & Grand Sud-Est (incluant Illizi 33)
+  { code: "07", nameAr: "بسكرة", nameFr: "Biskra", nameEn: "Biskra", zoneAr: "الزيبان", zoneFr: "Ziban", zoneEn: "Ziban", x: 198, y: 226, dx: -9, dy: 4, anchor: "end", color: "#E68A68" },
+  { code: "57", nameAr: "المغير", nameFr: "El M’Ghair", nameEn: "El M’Ghair", zoneAr: "الجنوب الشرقي", zoneFr: "Sud-Est", zoneEn: "South-East", x: 217, y: 288, dx: -9, dy: 4, anchor: "end", color: "#E68A68" },
+  { code: "39", nameAr: "الوادي", nameFr: "El Oued", nameEn: "El Oued", zoneAr: "وادي سوف", zoneFr: "Souf", zoneEn: "Souf", x: 311, y: 326, dx: 9, dy: 4, anchor: "start", color: "#E68A68" },
+  { code: "55", nameAr: "تقرت", nameFr: "Touggourt", nameEn: "Touggourt", zoneAr: "الجنوب الشرقي", zoneFr: "Sud-Est", zoneEn: "South-East", x: 229, y: 350, dx: -9, dy: 4, anchor: "end", color: "#E68A68" },
+  { code: "30", nameAr: "ورقلة", nameFr: "Ouargla", nameEn: "Ouargla", zoneAr: "الجنوب الشرقي", zoneFr: "Sud-Est", zoneEn: "South-East", x: 162, y: 416, dx: 9, dy: 4, anchor: "start", color: "#E68A68" },
+  { code: "33", nameAr: "إليزي", nameFr: "Illizi", nameEn: "Illizi", zoneAr: "أقصى الجنوب الشرقي", zoneFr: "Grand Sud-Est", zoneEn: "Deep South-East", x: 344, y: 472, dx: -10, dy: 4, anchor: "end", color: "#F59E0B" },
 ];
 
-/**
- * Carte géographique interactive de TOUT l'Est & Sud-Est algérien (21 wilayas)
- */
-export function EasternAlgeriaMap({ isRtl }: { isRtl: boolean }) {
-  const [selected, setSelected] = useState<WilayaNode>(EAST_ALGERIA_WILAYAS[5]); // Constantine par défaut
+export function EasternAlgeriaMap({ locale }: { locale: Locale }) {
+  const [selected, setSelected] = useState<WilayaNode>(EAST_ALGERIA_WILAYAS[5]);
   const hub = EAST_ALGERIA_WILAYAS.find((w) => w.isHub)!;
+
+  const getWilayaName = (w: WilayaNode) =>
+    locale === "ar" ? w.nameAr : locale === "en" ? w.nameEn : w.nameFr;
+
+  const getZoneName = (w: WilayaNode) =>
+    locale === "ar" ? w.zoneAr : locale === "en" ? w.zoneEn : w.zoneFr;
+
+  const headerTag =
+    locale === "ar"
+      ? "خريطة تفاعلية · 22 ولاية"
+      : locale === "en"
+      ? "Interactive Map · 22 Wilayas"
+      : "Carte interactive · 22 wilayas";
+
+  const headerTitle =
+    locale === "ar"
+      ? "ولايات الشرق والجنوب الشرقي وإليزي تلتقي في قسنطينة"
+      : locale === "en"
+      ? "Eastern & South-Eastern Algeria converging on Constantine"
+      : "L’Est, le Sud-Est et Illizi convergent vers Constantine";
+
+  const seaLabel =
+    locale === "ar"
+      ? "البحر الأبيض المتوسط"
+      : locale === "en"
+      ? "MEDITERRANEAN SEA"
+      : "MER MÉDITERRANÉE";
+
+  const bottomHint =
+    locale === "ar"
+      ? "مرّر أو انقر على أي ولاية"
+      : locale === "en"
+      ? "Hover or tap any wilaya"
+      : "Survolez ou cliquez une wilaya";
 
   return (
     <div className="relative overflow-hidden rounded-3xl border border-[#C49A45]/35 bg-gradient-to-b from-[#0A1A30] via-[#0C213B] to-[#081526] p-6 text-[#FAF7F0] shadow-[0_24px_60px_-20px_rgba(11,25,44,0.65)]">
@@ -727,28 +640,26 @@ export function EasternAlgeriaMap({ isRtl }: { isRtl: boolean }) {
         patternId="khatam-east-map"
       />
 
-      {/* En-tête carte */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-        <div>
+      {/* En-tête verrouillé (flex-nowrap + truncate = zéro décalage vertical) */}
+      <div className="relative z-10 flex flex-nowrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5EEAD4]">
-            {isRtl ? "خريطة تفاعلية · 21 ولاية" : "Carte interactive · 21 wilayas"}
+            {headerTag}
           </p>
-          <h3 className="mt-1 text-base font-semibold text-[#FAF7F0]">
-            {isRtl
-              ? "الإشعاع الجهوي للشرق والجنوب الشرقي الجزائري"
-              : "Tout l’Est & le Sud-Est algérien convergent vers Constantine"}
+          <h3 className="mt-1 line-clamp-2 min-h-[2.75rem] text-sm font-semibold leading-snug text-[#FAF7F0] sm:text-base">
+            {headerTitle}
           </h3>
         </div>
-        <span className="rounded-full border border-[#C49A45]/45 bg-[#C49A45]/15 px-3 py-1 font-mono text-[11px] text-[#F3D689]">
-          {selected.code} · {isRtl ? selected.nameAr : selected.nameFr}
+        <span className="shrink-0 whitespace-nowrap rounded-full border border-[#C49A45]/45 bg-[#C49A45]/15 px-3 py-1 font-mono text-[11px] text-[#F3D689]">
+          {selected.code} · {getWilayaName(selected)}
         </span>
       </div>
 
-      {/* SVG Géographique de l'Est algérien */}
+      {/* SVG Géographique de l'Est & Grand Sud-Est (incluant Illizi 33) */}
       <svg
-        viewBox="0 0 560 490"
+        viewBox="0 0 560 520"
         fill="none"
-        className="relative z-10 mt-3 h-[390px] w-full sm:h-[430px]"
+        className="relative z-10 mt-2 h-[410px] w-full sm:h-[445px]"
       >
         <defs>
           <linearGradient id="medSea" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -758,72 +669,47 @@ export function EasternAlgeriaMap({ isRtl }: { isRtl: boolean }) {
           <linearGradient id="eastLand" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#12314F" stopOpacity="0.88" />
             <stop offset="55%" stopColor="#102944" stopOpacity="0.72" />
-            <stop offset="100%" stopColor="#261F25" stopOpacity="0.58" />
+            <stop offset="100%" stopColor="#261F25" stopOpacity="0.6" />
           </linearGradient>
         </defs>
 
-        {/* Mer Méditerranée */}
         <rect x="0" y="0" width="560" height="92" fill="url(#medSea)" />
-        <text
-          x="255"
-          y="26"
-          textAnchor="middle"
-          fill="#5EEAD4"
-          fillOpacity="0.65"
-          fontSize="10.5"
-          letterSpacing="3"
-        >
-          {isRtl ? "البحر الأبيض المتوسط" : "MER MÉDITERRANÉE"}
+        <text x="255" y="26" textAnchor="middle" fill="#5EEAD4" fillOpacity="0.65" fontSize="10.5" letterSpacing="3">
+          {seaLabel}
         </text>
 
-        {/* Silhouette territoriale de l'Est & Sud-Est algérien */}
         <path
-          d="M28 78 L86 79 L126 84 L132 76 L156 89 L198 76 L248 75 L281 58 L296 68 L316 78 L345 62 L374 75 L401 67 L424 76 L469 72 L488 68 L478 112 L456 154 L464 190 L432 238 L392 292 L386 352 L422 416 L448 476 L28 476 Z"
+          d="M28 78 L86 79 L126 84 L132 76 L156 89 L198 76 L248 75 L281 58 L296 68 L316 78 L345 62 L374 75 L401 67 L424 76 L469 72 L488 68 L478 112 L456 154 L464 190 L432 238 L392 292 L388 352 L428 424 L456 508 L28 508 Z"
           fill="url(#eastLand)"
           stroke="#C49A45"
           strokeOpacity="0.42"
           strokeWidth="1.35"
         />
 
-        {/* Séparateurs topographiques doux : Tell / Hauts Plateaux / Sud-Est */}
-        <path
-          d="M32 145 Q240 128 462 152"
-          stroke="#5EEAD4"
-          strokeOpacity="0.18"
-          strokeDasharray="4 6"
-          strokeWidth="1"
-        />
-        <path
-          d="M32 220 Q235 205 436 228"
-          stroke="#E68A68"
-          strokeOpacity="0.22"
-          strokeDasharray="4 6"
-          strokeWidth="1"
-        />
+        <path d="M32 145 Q240 128 462 152" stroke="#5EEAD4" strokeOpacity="0.18" strokeDasharray="4 6" strokeWidth="1" />
+        <path d="M32 220 Q235 205 436 228" stroke="#E68A68" strokeOpacity="0.22" strokeDasharray="4 6" strokeWidth="1" />
 
-        {/* Étiquettes de zones géographiques */}
         <text x="42" y="106" fill="#5EEAD4" fillOpacity="0.45" fontSize="9" fontFamily="monospace">
-          {isRtl ? "الشريط الساحلي" : "LITTORAL"}
+          {locale === "ar" ? "الشريط الساحلي" : locale === "en" ? "COASTLINE" : "LITTORAL"}
         </text>
         <text x="42" y="205" fill="#F3D689" fillOpacity="0.45" fontSize="9" fontFamily="monospace">
-          {isRtl ? "الهضاب العليا والأوراس" : "HAUTS PLATEAUX & AURÈS"}
+          {locale === "ar" ? "الهضاب والأوراس" : locale === "en" ? "HIGH PLATEAUS & AURES" : "HAUTS PLATEAUX & AURÈS"}
         </text>
-        <text x="42" y="340" fill="#E68A68" fillOpacity="0.55" fontSize="9" fontFamily="monospace">
-          {isRtl ? "بوابة الصحراء والجنوب الشرقي" : "SUD-EST ALGÉRIEN"}
+        <text x="42" y="334" fill="#E68A68" fillOpacity="0.55" fontSize="9" fontFamily="monospace">
+          {locale === "ar" ? "الجنوب الشرقي وإليزي" : locale === "en" ? "SOUTH-EAST & ILLIZI" : "SUD-EST & ILLIZI"}
         </text>
         <text
           x="505"
-          y="235"
+          y="255"
           fill="#FAF7F0"
           fillOpacity="0.28"
           fontSize="10"
           letterSpacing="2"
-          transform="rotate(90 505 235)"
+          transform="rotate(90 505 255)"
         >
-          {isRtl ? "الحدود الشرقية" : "FRONTIÈRE EST"}
+          {locale === "ar" ? "الحدود الشرقية" : locale === "en" ? "EASTERN BORDER" : "FRONTIÈRE EST"}
         </text>
 
-        {/* Arcs lumineux animés depuis chaque wilaya vers Constantine */}
         {EAST_ALGERIA_WILAYAS.filter((w) => !w.isHub).map((w) => {
           const isSelected = selected.code === w.code;
           const midX = (w.x + hub.x) / 2 + (w.x < hub.x ? -16 : 16);
@@ -849,7 +735,6 @@ export function EasternAlgeriaMap({ isRtl }: { isRtl: boolean }) {
           );
         })}
 
-        {/* Points interactifs des 21 wilayas */}
         {EAST_ALGERIA_WILAYAS.map((w) => {
           const isSelected = selected.code === w.code;
           if (w.isHub) {
@@ -860,34 +745,12 @@ export function EasternAlgeriaMap({ isRtl }: { isRtl: boolean }) {
                 onClick={() => setSelected(w)}
                 className="cursor-pointer"
               >
-                <circle
-                  cx={w.x}
-                  cy={w.y}
-                  r="14"
-                  fill="#C49A45"
-                  className="animate-beacon-wave"
-                />
+                <circle cx={w.x} cy={w.y} r="14" fill="#C49A45" className="animate-beacon-wave" />
                 <circle cx={w.x} cy={w.y} r="9" fill="#C49A45" fillOpacity="0.35" />
                 <circle cx={w.x} cy={w.y} r="5.5" fill="#F3D689" stroke="#0B192C" strokeWidth="1.5" />
-                <rect
-                  x={w.x - 48}
-                  y={w.y - 34}
-                  width="96"
-                  height="19"
-                  rx="9.5"
-                  fill="#0B192C"
-                  stroke="#F3D689"
-                  strokeWidth="1"
-                />
-                <text
-                  x={w.x}
-                  y={w.y - 21}
-                  textAnchor="middle"
-                  fill="#F3D689"
-                  fontSize="10"
-                  fontWeight="700"
-                >
-                  {isRtl ? "25 · قسنطينة" : "25 · Constantine"}
+                <rect x={w.x - 50} y={w.y - 34} width="100" height="19" rx="9.5" fill="#0B192C" stroke="#F3D689" strokeWidth="1" />
+                <text x={w.x} y={w.y - 21} textAnchor="middle" fill="#F3D689" fontSize="10" fontWeight="700">
+                  {locale === "ar" ? "25 · قسنطينة" : "25 · Constantine"}
                 </text>
               </g>
             );
@@ -900,9 +763,7 @@ export function EasternAlgeriaMap({ isRtl }: { isRtl: boolean }) {
               onClick={() => setSelected(w)}
               className="cursor-pointer"
             >
-              {isSelected && (
-                <circle cx={w.x} cy={w.y} r="9" fill={w.color} fillOpacity="0.25" />
-              )}
+              {isSelected && <circle cx={w.x} cy={w.y} r="9" fill={w.color} fillOpacity="0.25" />}
               <circle
                 cx={w.x}
                 cy={w.y}
@@ -916,39 +777,33 @@ export function EasternAlgeriaMap({ isRtl }: { isRtl: boolean }) {
                 y={w.y + w.dy}
                 textAnchor={w.anchor}
                 fill={isSelected ? "#F3D689" : "#FAF7F0"}
-                fillOpacity={isSelected ? "1" : "0.82"}
+                fillOpacity={isSelected ? "1" : "0.84"}
                 fontSize={isSelected ? "10.5" : "9.5"}
                 fontWeight={isSelected ? "700" : "500"}
               >
-                {isRtl ? w.nameAr : w.nameFr}
+                {getWilayaName(w)}
               </text>
             </g>
           );
         })}
       </svg>
 
-      {/* Barre d'info interactive sur la wilaya survolée */}
-      <div className="relative z-10 mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#C49A45]/25 bg-[#081322]/85 px-4 py-3 text-xs">
-        <div className="flex items-center gap-3">
+      {/* Barre inférieure à hauteur fixe (aucun saut visuel) */}
+      <div className="relative z-10 mt-3 flex h-[62px] items-center justify-between gap-3 overflow-hidden rounded-xl border border-[#C49A45]/25 bg-[#081322]/90 px-4 text-xs">
+        <div className="flex min-w-0 items-center gap-3">
           <span
-            className="flex h-8 w-8 items-center justify-center rounded-lg font-mono text-xs font-bold text-[#0B192C]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold text-[#0B192C]"
             style={{ backgroundColor: selected.color }}
           >
             {selected.code}
           </span>
-          <div>
-            <p className="font-semibold text-[#FAF7F0]">
-              {isRtl ? selected.nameAr : selected.nameFr}
-            </p>
-            <p className="text-[11px] text-[#FAF7F0]/65">
-              {isRtl ? selected.zoneAr : selected.zoneFr}
-            </p>
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-[#FAF7F0]">{getWilayaName(selected)}</p>
+            <p className="truncate text-[11px] text-[#FAF7F0]/65">{getZoneName(selected)}</p>
           </div>
         </div>
-        <p className="text-[11px] text-[#E8C87D]">
-          {isRtl
-            ? "مرّر أو انقر على أي ولاية لاستكشاف الإشعاع الجهوي"
-            : "Survolez ou cliquez une wilaya pour tracer sa liaison"}
+        <p className="hidden shrink-0 whitespace-nowrap text-[11px] text-[#E8C87D] sm:block">
+          {bottomHint}
         </p>
       </div>
     </div>

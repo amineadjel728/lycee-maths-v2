@@ -1,10 +1,8 @@
 "use client";
 
-import FloatingVisitorAi from "@/components/floating-visitor-ai";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import VisitorAiBox from "@/components/visitor-ai-box";
 import {
   AhmedBeyArchCrown,
   AnimatedCounter,
@@ -17,8 +15,12 @@ import {
   ScrollReveal,
   ZelligeRosette,
 } from "@/components/constantine-motifs";
-
-type Locale = "fr" | "ar";
+import FloatingVisitorAi from "@/components/floating-visitor-ai";
+import {
+  FACEBOOK_PAGE_URL,
+  LYCEE_CLUBS,
+  type Locale,
+} from "@/lib/site-config";
 
 type Announcement = {
   id: string;
@@ -78,13 +80,126 @@ const PILLAR_THEMES = [
 ] as const;
 
 const COPY = {
+  ar: {
+    brand: "الثانوية الجهوية للرياضيات",
+    subBrand: "الصادق حماني · قسنطينة",
+    navHistory: "التاريخ",
+    navAdmissions: "القبول والخريطة",
+    navClubs: "النوادي",
+    navChallenge: "تحدي الرياضيات",
+    navNews: "المستجدات",
+    login: "فضاء الأعضاء",
+    portal: "فضائي الخاص",
+    historyMenuIntro: "رحلة تفاعلية عبر التمرير في 4 محطات",
+    historyChapters: [
+      {
+        num: "I",
+        slug: "mathematiques",
+        title: "تاريخ الرياضيات",
+        subtitle: "من الهندسة القديمة إلى المبرهنات المعاصرة",
+        excerpt: "اكتشف بحركة متدرجة كيف صاغ الإنسان أدق لغة كونية لفهم العالم.",
+      },
+      {
+        num: "II",
+        slug: "constantine",
+        title: "قسنطينة، مدينة العلم",
+        subtitle: "ابن القنفذ، الحواضر العلمية والجسور المعلقة",
+        excerpt: "من الفلك والحساب في العصر الوسيط إلى معادلة الجسور فوق وادي الرمال.",
+      },
+      {
+        num: "III",
+        slug: "sadek-hamani",
+        title: "الصادق حماني",
+        subtitle: "أحد أعلام مدرسة التربية والتعليم بقسنطينة",
+        excerpt: "قصة تفاعلية لشخصية تربوية قسنطينية جسدت قيم الصرامة العلمية.",
+      },
+      {
+        num: "IV",
+        slug: "lycee",
+        title: "تاريخ الثانوية",
+        subtitle: "دُشّنت في 3 أكتوبر 2024 بحي الدقسي عبد السلام",
+        excerpt: "نشأة القطب الجهوي للشرق والجنوب الشرقي وأولى التتويجات الولائية.",
+      },
+    ],
+    eyebrow: "قطب امتياز جهوي · الشرق والجنوب الشرقي وإليزي",
+    heroTitle: "حيث تلتقي روح قسنطينة العالمة بجمال الرياضيات.",
+    heroSubtitle:
+      "دُشّنت الثانوية الجهوية للرياضيات الصادق حماني في أكتوبر 2024 بحي الدقسي عبد السلام، لتجمع نخب التلاميذ العلميين من ولايات الشرق والجنوب الشرقي الجزائري.",
+    ctaHistory: "ابدأ رحلة التاريخ",
+    ctaAdmissions: "شروط القبول والخريطة",
+    stats: [
+      { start: 2000, end: 2024, prefix: "", suffix: "", label: "سنة التدشين الرسمي", accent: "text-[#F3D689]" },
+      { start: 0, end: 22, prefix: "", suffix: "", label: "ولاية ضمن الإشعاع الجهوي", accent: "text-[#5EEAD4]" },
+      { start: 0, end: 1, prefix: "#", suffix: "", label: "المرتبة الأولى ما بين الثانويات", accent: "text-[#FDBA74]" },
+      { start: 0, end: 100, prefix: "", suffix: "%", label: "حماية وعزل للبيانات المدرسية", accent: "text-[#93C5FD]" },
+    ],
+    historySectionTag: "العمارة والذاكرة",
+    historySectionTitle: "أربع ركائز تحت أقواس قصر الباي",
+    historySectionDesc:
+      "يحمل كل فصل لوناً من التراث القسنطيني ويروي قصته بحركة متدرجة مع كل تمرير على الصفحة.",
+    openChapter: "افتح الفصل",
+    admissionsTag: "الإشعاع الجهوي والقبول",
+    admissionsTitle: "قطب علمي منفتح على الشرق والجنوب الشرقي",
+    admissionsSubtitle:
+      "من الساحل المتوسطي إلى الأوراس والجنوب الشرقي وإليزي، يتم الانتقاء بعد شهادة التعليم المتوسط وفق الترتيب بالمعدل الموزون.",
+    formulaTag: "صيغة القبول المعتمدة",
+    formulaTitle: "حساب المعدل الموزون للالتحاق بالثانوية",
+    formulaResult: "المعدل الموزون",
+    formulaMath: "علامة الرياضيات في BEM",
+    formulaBem: "معدل شهادة التعليم المتوسط",
+    formulaNote:
+      "يتم ترتيب المترشحين بعد نتائج شهادة التعليم المتوسط بناءً على هذه الصيغة وفق بطاقة الرغبات الرسمية الصادرة عن مديريات التربية.",
+    docsTitle: "الوثائق والمعلومات الرسمية",
+    searchPlaceholder: "ابحث في الوثائق: القبول، النظام الداخلي، BEM...",
+    quickTopics: ["Admission", "Internat", "BEM"],
+    sourceLabel: "وثيقة رسمية من الإدارة",
+    noDocs: "لا توجد وثيقة مطابقة حالياً.",
+    clubsTag: "الحياة المدرسية والإبداع",
+    clubsTitle: "نوادي الثانوية العلمية والثقافية",
+    clubsSubtitle:
+      "فضاء نابض بالمبادرة والإبداع يحتضن مواهب التلاميذ في الأولمبياد، الروبوتيك، الفلك، الشطرنج، اللغات والإعلام.",
+    clubsFbNote: "تابعوا أنشطة النوادي وورشاتها مباشرة عبر صفحتنا الرسمية على فيسبوك.",
+    challengeTag: "سبورة السيمينار · بالعربية أولاً",
+    challengeTitle: "تحدي الرياضيات الأسبوعي",
+    challengeSubtitle:
+      "حاول أولاً على الورق أو افتح اللوحة التفاعلية بالأسفل قبل كشف التلميحات المتدرجة للحفاظ على متعة البرهان.",
+    revealHint: "إظهار التلميح التالي",
+    allHintsShown: "تم عرض جميع التلميحات",
+    hintLabel: "تلميح",
+    openScratchpad: "فتح لوحة المسودة",
+    closeScratchpad: "إغلاق اللوحة",
+    clearBoard: "مسح",
+    scratchpadHint: "ارسم أشكالك ومعادلاتك مباشرة (تبقى على جهازك فقط).",
+    noChallenge: "سيتم نشر تحدي الأسبوع الجديد قريباً.",
+    newsTag: "التتويجات والصفحة الرسمية",
+    newsTitle: "آخر المنشورات والإنجازات الرسمية",
+    trophyBadge: "تتويج ولائي",
+    trophyTitle: "المرتبة الأولى — نهائي مسابقة ما بين الثانويات بقسنطينة",
+    trophyDesc:
+      "تألق تلاميذ الثانوية الجهوية للرياضيات الصادق حماني بانتزاع المرتبة الأولى ولائياً، تأكيداً لمسار التميز العلمي منذ الانطلاقة.",
+    fbCardTag: "تحديث تلقائي · Facebook",
+    fbCardTitle: "مباشرة من صفحة الثانوية على فيسبوك",
+    fbCardButton: "زيارة الصفحة الرسمية ↗",
+    fbPendingTitle: "جاهز للربط المباشر بصفحة فيسبوك",
+    fbPendingDesc:
+      "بمجرد وضع رابط صفحة الثانوية الرسمية في إعدادات الموقع (lib/site-config.ts أو Vercel)، ستظهر جميع المنشورات والصور الجديدة هنا تلقائياً.",
+    noNews: "لا توجد إعلانات عمومية إضافية حالياً.",
+    footerNote:
+      "حي الدقسي عبد السلام، قسنطينة — منصة مؤسساتية آمنة لا تعرض أي بيانات شخصية للتلاميذ.",
+    easterTitle: "الهندسة السرية لقسنطينة",
+    easterDesc:
+      "تجمع هذه المنصة ثلاث بصمات هندسية: منحنى السلسلة y = a·cosh(x/a) للجسور المعلقة، الأقواس المفصصة لقصر أحمد باي، وزخرفة النجمة الثمانية ذات التناظر D₈.",
+    close: "إغلاق",
+    loading: "جارٍ التحميل...",
+  },
   fr: {
     brand: "Lycée Régional des Mathématiques",
     subBrand: "Sadek Hamani · Constantine",
     navHistory: "Histoire",
-    navAdmissions: "Est Algérien & Admissions",
+    navAdmissions: "Admissions & Carte",
+    navClubs: "Clubs",
     navChallenge: "Défi Maths",
-    navNews: "Palmarès",
+    navNews: "Actualités",
     login: "Espace Membre",
     portal: "Mon Espace",
     historyMenuIntro: "Parcours scrollytelling en 4 actes",
@@ -94,43 +209,39 @@ const COPY = {
         slug: "mathematiques",
         title: "Histoire des Mathématiques",
         subtitle: "De la géométrie antique aux théorèmes modernes",
-        excerpt:
-          "Découvrez en mouvement comment l’humanité a bâti le langage le plus pur de la raison.",
+        excerpt: "Découvrez en mouvement comment l’humanité a bâti le langage le plus pur de la raison.",
       },
       {
         num: "II",
         slug: "constantine",
         title: "Constantine, cité du savoir",
         subtitle: "Ibn al-Qunfudh, foyers savants & ponts suspendus",
-        excerpt:
-          "De l’astronomie médiévale à la courbe de la chaînette au-dessus du Rhumel.",
+        excerpt: "De l’astronomie médiévale à la courbe de la chaînette au-dessus du Rhumel.",
       },
       {
         num: "III",
         slug: "sadek-hamani",
         title: "Sadek Hamani",
         subtitle: "Figure emblématique d’El Tarbiya wa El Taâlim",
-        excerpt:
-          "Portrait animé d’un bâtisseur d’éducation constantinois dont le nom inspire l’exigence.",
+        excerpt: "Portrait animé d’un bâtisseur d’éducation constantinois dont le nom inspire l’exigence.",
       },
       {
         num: "IV",
         slug: "lycee",
         title: "L’Histoire du Lycée",
         subtitle: "Inauguré le 3 octobre 2024 à Daksi Abdeslam",
-        excerpt:
-          "Naissance du pôle régional de l’Est et du Sud-Est, premiers trophées et avenir.",
+        excerpt: "Naissance du pôle régional de l’Est et du Sud-Est, premiers trophées et avenir.",
       },
     ],
-    eyebrow: "Pôle Régional d’Excellence · Est & Sud-Est Algérien",
+    eyebrow: "Pôle Régional d’Excellence · Est, Sud-Est & Illizi",
     heroTitle: "Là où l’âme savante de Constantine rencontre la beauté des mathématiques.",
     heroSubtitle:
       "Inauguré en octobre 2024 à la Cité Daksi Abdeslam, le Lycée Régional des Mathématiques Sadek Hamani fédère les jeunes talents scientifiques de tout l’Est et du Sud-Est algérien.",
     ctaHistory: "Lancer le voyage Histoire",
-    ctaAdmissions: "Explorer la carte de l’Est",
+    ctaAdmissions: "Admissions & Carte de l’Est",
     stats: [
       { start: 2000, end: 2024, prefix: "", suffix: "", label: "Année d’inauguration officielle", accent: "text-[#F3D689]" },
-      { start: 0, end: 21, prefix: "", suffix: "", label: "Wilayas sur la carte régionale", accent: "text-[#5EEAD4]" },
+      { start: 0, end: 22, prefix: "", suffix: "", label: "Wilayas sur la carte régionale", accent: "text-[#5EEAD4]" },
       { start: 0, end: 1, prefix: "N°", suffix: "", label: "Finale wilaya inter-lycées", accent: "text-[#FDBA74]" },
       { start: 0, end: 100, prefix: "", suffix: "%", label: "Données scolaires cloisonnées", accent: "text-[#93C5FD]" },
     ],
@@ -139,21 +250,27 @@ const COPY = {
     historySectionDesc:
       "Chaque pilier porte une nuance du patrimoine constantinois et déroule son récit en mouvement au fil de votre lecture.",
     openChapter: "Ouvrir l’acte",
-    admissionsTag: "Rayonnement Est & Sud-Est",
+    admissionsTag: "Rayonnement Est, Sud-Est & Illizi",
     admissionsTitle: "Un pôle ouvert sur tout l’Est algérien",
     admissionsSubtitle:
-      "Du littoral méditerranéen aux Aurès et aux portes du Sud-Est, les élèves admis après le BEM rejoignent Constantine par classement à la moyenne pondérée.",
-    simTitle: "Simulateur pédagogique de moyenne pondérée",
-    simNote:
-      "Outil indicatif à but pédagogique uniquement : seul le barème annuel officiel du Ministère de l’Éducation nationale fait foi.",
-    simBem: "Moyenne générale du BEM",
-    simMath: "Note de Mathématiques",
-    simPhys: "Note de Sciences Physiques",
-    simResultLabel: "Indice estimatif",
+      "Du littoral méditerranéen aux Aurès, au Sud-Est et jusqu’à Illizi, les élèves admis après le BEM rejoignent Constantine sur moyenne pondérée.",
+    formulaTag: "Formule Officielle d’Admission",
+    formulaTitle: "Calcul de la moyenne pondérée",
+    formulaResult: "Moyenne pondérée",
+    formulaMath: "Note Maths au BEM",
+    formulaBem: "Moyenne du BEM",
+    formulaNote:
+      "Le classement des candidats après les résultats du BEM repose sur cette formule officielle, via la fiche de vœux transmise par les Directions de l’Éducation.",
+    docsTitle: "Documents & informations officielles",
     searchPlaceholder: "Rechercher dans les documents : BEM, internat, admission...",
     quickTopics: ["Admission", "Internat", "BEM"],
     sourceLabel: "Document officiel de l’administration",
     noDocs: "Aucun document trouvé pour ce mot-clé.",
+    clubsTag: "Vie de Campus & Talents",
+    clubsTitle: "Les clubs scientifiques et culturels du lycée",
+    clubsSubtitle:
+      "Bien au-delà des salles de cours, nos élèves animent des clubs d’olympiades, robotique, astronomie, échecs, éloquence et médias.",
+    clubsFbNote: "Retrouvez toute la vie des clubs et leurs photos sur notre page Facebook officielle.",
     challengeTag: "Tableau de Séminaire",
     challengeTitle: "Défi Maths de la semaine",
     challengeSubtitle:
@@ -166,12 +283,18 @@ const COPY = {
     clearBoard: "Effacer",
     scratchpadHint: "Dessinez vos schémas ou équations (reste 100 % sur votre appareil).",
     noChallenge: "Le prochain problème de la semaine arrive très bientôt.",
-    newsTag: "Palmarès & Vie du Lycée",
-    newsTitle: "Distinctions & actualités officielles",
+    newsTag: "Palmarès & Page Facebook",
+    newsTitle: "Distinctions & fil d’actualités officiel",
     trophyBadge: "Trophée Wilaya",
     trophyTitle: "1re place — Finale de wilaya du concours inter-lycées",
     trophyDesc:
-      "Les élèves du Lycée Régional des Mathématiques Sadek Hamani se sont illustrés en remportant la finale de wilaya de Constantine, affirmant dès ses débuts la vocation d’excellence de l’établissement.",
+      "Les élèves du Lycée Régional des Mathématiques Sadek Hamani se sont illustrés en remportant la finale de wilaya de Constantine.",
+    fbCardTag: "Synchronisé · Facebook",
+    fbCardTitle: "En direct de notre page Facebook",
+    fbCardButton: "Ouvrir la page Facebook ↗",
+    fbPendingTitle: "Flux Facebook prêt à être relié",
+    fbPendingDesc:
+      "Dès que l’URL de la page Facebook officielle est collée dans lib/site-config.ts (ou dans Vercel), toutes les nouvelles publications et photos s’affichent ici en direct.",
     noNews: "Aucune annonce publique supplémentaire pour le moment.",
     footerNote:
       "Cité Daksi Abdeslam, Constantine — Plateforme institutionnelle sécurisée (aucune donnée d’élève exposée publiquement).",
@@ -181,108 +304,117 @@ const COPY = {
     close: "Fermer",
     loading: "Synchronisation...",
   },
-  ar: {
-    brand: "الثانوية الجهوية للرياضيات",
-    subBrand: "الصادق حماني · قسنطينة",
-    navHistory: "التاريخ",
-    navAdmissions: "الشرق الجزائري والقبول",
-    navChallenge: "تحدي الرياضيات",
-    navNews: "التتويجات",
-    login: "فضاء الأعضاء",
-    portal: "فضائي الخاص",
-    historyMenuIntro: "رحلة تفاعلية عبر التمرير في 4 محطات",
+  en: {
+    brand: "Regional High School of Mathematics",
+    subBrand: "Sadek Hamani · Constantine",
+    navHistory: "History",
+    navAdmissions: "Admissions & Map",
+    navClubs: "Clubs",
+    navChallenge: "Math Challenge",
+    navNews: "News",
+    login: "Member Portal",
+    portal: "My Portal",
+    historyMenuIntro: "Interactive 4-Act Scrollytelling",
     historyChapters: [
       {
         num: "I",
         slug: "mathematiques",
-        title: "تاريخ الرياضيات",
-        subtitle: "من الهندسة القديمة إلى المبرهنات المعاصرة",
-        excerpt:
-          "اكتشف بحركة متدرجة كيف صاغ الإنسان أدق لغة كونية لفهم العالم.",
+        title: "History of Mathematics",
+        subtitle: "From ancient geometry to modern theorems",
+        excerpt: "Follow in motion how humanity crafted the purest language of reason.",
       },
       {
         num: "II",
         slug: "constantine",
-        title: "قسنطينة، مدينة العلم",
-        subtitle: "ابن القنفذ، الحواضر العلمية والجسور المعلقة",
-        excerpt:
-          "من الفلك والحساب في العصر الوسيط إلى معادلة الجسور فوق وادي الرمال.",
+        title: "Constantine, City of Knowledge",
+        subtitle: "Ibn al-Qunfudh, scholarship & suspension bridges",
+        excerpt: "From medieval astronomy to the catenary cables spanning the Rhumel gorges.",
       },
       {
         num: "III",
         slug: "sadek-hamani",
-        title: "الصادق حماني",
-        subtitle: "أحد أعلام مدرسة التربية والتعليم بقسنطينة",
-        excerpt:
-          "قصة تفاعلية لشخصية تربوية قسنطينية جسدت قيم الصرامة العلمية.",
+        title: "Sadek Hamani",
+        subtitle: "Iconic educator of El Tarbiya wa El Taâlim",
+        excerpt: "Animated tribute to a Constantine educational pioneer whose name stands for rigor.",
       },
       {
         num: "IV",
         slug: "lycee",
-        title: "تاريخ الثانوية",
-        subtitle: "دُشّنت في 3 أكتوبر 2024 بحي الدقسي عبد السلام",
-        excerpt:
-          "نشأة القطب الجهوي للشرق والجنوب الشرقي وأولى التتويجات الولائية.",
+        title: "Story of the School",
+        subtitle: "Inaugurated Oct 3, 2024 in Cité Daksi Abdeslam",
+        excerpt: "Birth of the Eastern & South-Eastern regional hub, early trophies, and the road ahead.",
       },
     ],
-    eyebrow: "قطب امتياز جهوي · الشرق والجنوب الشرقي الجزائري",
-    heroTitle: "حيث تلتقي روح قسنطينة العالمة بجمال الرياضيات.",
+    eyebrow: "Regional Center of Excellence · East, South-East & Illizi",
+    heroTitle: "Where Constantine’s scholarly soul meets the beauty of mathematics.",
     heroSubtitle:
-      "دُشّنت الثانوية الجهوية للرياضيات الصادق حماني في أكتوبر 2024 بحي الدقسي عبد السلام، لتجمع نخب التلاميذ العلميين من كل ولايات الشرق والجنوب الشرقي.",
-    ctaHistory: "ابدأ رحلة التاريخ",
-    ctaAdmissions: "استكشف خريطة الشرق",
+      "Inaugurated in October 2024 in Cité Daksi Abdeslam, Sadek Hamani Regional High School of Mathematics brings together top young scientific minds from across Eastern and South-Eastern Algeria.",
+    ctaHistory: "Start the History Journey",
+    ctaAdmissions: "Admissions & Regional Map",
     stats: [
-      { start: 2000, end: 2024, prefix: "", suffix: "", label: "سنة التدشين الرسمي", accent: "text-[#F3D689]" },
-      { start: 0, end: 21, prefix: "", suffix: "", label: "ولاية على الخريطة الجهوية", accent: "text-[#5EEAD4]" },
-      { start: 0, end: 1, prefix: "#", suffix: "", label: "المرتبة الأولى ما بين الثانويات", accent: "text-[#FDBA74]" },
-      { start: 0, end: 100, prefix: "", suffix: "%", label: "حماية وعزل للبيانات المدرسية", accent: "text-[#93C5FD]" },
+      { start: 2000, end: 2024, prefix: "", suffix: "", label: "Official inauguration year", accent: "text-[#F3D689]" },
+      { start: 0, end: 22, prefix: "", suffix: "", label: "Wilayas across the regional map", accent: "text-[#5EEAD4]" },
+      { start: 0, end: 1, prefix: "#", suffix: "", label: "Wilaya inter-school finals", accent: "text-[#FDBA74]" },
+      { start: 0, end: 100, prefix: "", suffix: "%", label: "Private student data isolation", accent: "text-[#93C5FD]" },
     ],
-    historySectionTag: "العمارة والذاكرة",
-    historySectionTitle: "أربع ركائز تحت أقواس قصر الباي",
+    historySectionTag: "Architecture & Heritage",
+    historySectionTitle: "Four pillars beneath the Palace arches",
     historySectionDesc:
-      "يحمل كل فصل لوناً من التراث القسنطيني ويروي قصته بحركة متدرجة مع كل تمرير.",
-    openChapter: "افتح الفصل",
-    admissionsTag: "الإشعاع الجهوي",
-    admissionsTitle: "قطب علمي منفتح على كل الشرق الجزائري",
+      "Each chapter carries a signature hue of Constantine’s heritage and unfolds dynamically as you scroll.",
+    openChapter: "Open Act",
+    admissionsTag: "East, South-East & Illizi Reach",
+    admissionsTitle: "A hub welcoming students from all of Eastern Algeria",
     admissionsSubtitle:
-      "من الساحل المتوسطي إلى الأوراس وبوابات الجنوب الشرقي، يلتحق التلاميذ المتفوقون بعد شهادة التعليم المتوسط وفق الترتيب بالمعدل الموزون.",
-    simTitle: "محاكي تربوي لمبدأ المعدل الموزون",
-    simNote:
-      "أداة توضيحية فقط: يظل المقياس الرسمي السنوي الصادر عن وزارة التربية الوطنية هو المرجع الوحيد.",
-    simBem: "معدل شهادة التعليم المتوسط",
-    simMath: "علامة الرياضيات",
-    simPhys: "علامة العلوم الفيزيائية",
-    simResultLabel: "المؤشر التقديري",
-    searchPlaceholder: "ابحث في الوثائق: القبول، النظام الداخلي، BEM...",
+      "From the Mediterranean coast to the Aures, the South-East, and Illizi, top BEM graduates qualify through the weighted average ranking.",
+    formulaTag: "Official Admission Formula",
+    formulaTitle: "Weighted Average Calculation",
+    formulaResult: "Weighted Average",
+    formulaMath: "BEM Math Score",
+    formulaBem: "BEM Overall Average",
+    formulaNote:
+      "Candidate ranking after the national BEM exam is determined using this official weighted formula through the Ministry’s orientation process.",
+    docsTitle: "Official documents & guidance",
+    searchPlaceholder: "Search documents: BEM, boarding, admission...",
     quickTopics: ["Admission", "Internat", "BEM"],
-    sourceLabel: "وثيقة رسمية من الإدارة",
-    noDocs: "لا توجد وثيقة مطابقة حالياً.",
-    challengeTag: "سبورة السيمينار",
-    challengeTitle: "تحدي الرياضيات الأسبوعي",
+    sourceLabel: "Official administration document",
+    noDocs: "No matching official document found.",
+    clubsTag: "Campus Life & Innovation",
+    clubsTitle: "Scientific & cultural student clubs",
+    clubsSubtitle:
+      "Beyond classrooms, our students lead vibrant clubs in Olympiads, robotics, astronomy, chess, debate, and scientific media.",
+    clubsFbNote: "Follow our clubs’ workshops and photos live on our official Facebook page.",
+    challengeTag: "Seminar Chalkboard",
+    challengeTitle: "Weekly Math Challenge",
     challengeSubtitle:
-      "جرّب الحل على اللوحة التفاعلية بالأسفل قبل كشف التلميحات المتدرجة.",
-    revealHint: "إظهار التلميح التالي",
-    allHintsShown: "تم عرض جميع التلميحات",
-    hintLabel: "تلميح",
-    openScratchpad: "فتح لوحة المسودة",
-    closeScratchpad: "إغلاق اللوحة",
-    clearBoard: "مسح",
-    scratchpadHint: "ارسم أشكالك ومعادلاتك مباشرة (تبقى على جهازك فقط).",
-    noChallenge: "سيتم نشر تحدي الأسبوع الجديد قريباً.",
-    newsTag: "التتويجات وحياة الثانوية",
-    newsTitle: "الإنجازات والمستجدات الرسمية",
-    trophyBadge: "تتويج ولائي",
-    trophyTitle: "المرتبة الأولى — نهائي مسابقة ما بين الثانويات بقسنطينة",
+      "Try working it out on paper or open the interactive scratchpad below before revealing progressive hints.",
+    revealHint: "Reveal next hint",
+    allHintsShown: "All hints revealed",
+    hintLabel: "Hint",
+    openScratchpad: "Open interactive scratchpad",
+    closeScratchpad: "Hide scratchpad",
+    clearBoard: "Clear",
+    scratchpadHint: "Sketch diagrams or equations locally (stays 100% on your device).",
+    noChallenge: "The next weekly challenge will be published shortly.",
+    newsTag: "Honors & Facebook Feed",
+    newsTitle: "Distinctions & official news feed",
+    trophyBadge: "Wilaya Trophy",
+    trophyTitle: "1st Place — Constantine Wilaya Inter-High-School Finals",
     trophyDesc:
-      "تألق تلاميذ الثانوية الجهوية للرياضيات الصادق حماني بانتزاع المرتبة الأولى ولائياً، تأكيداً لمسار التميز العلمي منذ الانطلاقة.",
-    noNews: "لا توجد إعلانات عمومية إضافية حالياً.",
+      "Students of Sadek Hamani Regional High School of Mathematics claimed 1st place at the Constantine wilaya finals, affirming the school’s early excellence.",
+    fbCardTag: "Live Feed · Facebook",
+    fbCardTitle: "Live from our Facebook Page",
+    fbCardButton: "Visit Facebook Page ↗",
+    fbPendingTitle: "Ready to connect your Facebook Page",
+    fbPendingDesc:
+      "Once the school’s official Facebook URL is pasted in lib/site-config.ts (or Vercel env), all live posts and photos automatically appear right here.",
+    noNews: "No additional public announcements at this time.",
     footerNote:
-      "حي الدقسي عبد السلام، قسنطينة — منصة مؤسساتية آمنة لا تعرض أي بيانات شخصية للتلاميذ.",
-    easterTitle: "الهندسة السرية لقسنطينة",
+      "Cité Daksi Abdeslam, Constantine — Secure institutional platform (no personal student data exposed publicly).",
+    easterTitle: "Hidden Geometry of Constantine",
     easterDesc:
-      "تجمع هذه المنصة ثلاث بصمات هندسية: منحنى السلسلة y = a·cosh(x/a) للجسور المعلقة، الأقواس المفصصة لقصر أحمد باي، وزخرفة النجمة الثمانية ذات التناظر D₈.",
-    close: "إغلاق",
-    loading: "جارٍ التحميل...",
+      "This platform unites three mathematical signatures: the catenary curve y = a·cosh(x/a) of suspension bridges, the polylobed arches of Ahmed Bey Palace, and the octagonal Khatam zellige with dihedral symmetry D₈.",
+    close: "Close",
+    loading: "Syncing...",
   },
 } as const;
 
@@ -326,7 +458,7 @@ function renderMathText(text: string) {
   return parts.map((part, i) => {
     if (part.startsWith("$") && part.endsWith("$")) {
       return (
-        <span key={i} className="px-0.5 font-serif italic text-[#F3D689]">
+        <span dir="ltr" key={i} className="inline-block px-0.5 font-serif italic text-[#F3D689]">
           {renderMathSegment(part.slice(1, -1), `m-${i}`)}
         </span>
       );
@@ -336,14 +468,14 @@ function renderMathText(text: string) {
 }
 
 export default function PublicHome() {
-  const [locale, setLocale] = useState<Locale>("fr");
+  // Arabe par défaut (Remarques 2 et 9)
+  const [locale, setLocale] = useState<Locale>("ar");
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [challenge, setChallenge] = useState<MathChallenge | null>(null);
   const [docs, setDocs] = useState<RagDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-  // Barre de progression de lecture en haut d'écran
   const [scrollProgress, setScrollProgress] = useState(0);
   const [historyOpen, setHistoryOpen] = useState(false);
 
@@ -354,10 +486,7 @@ export default function PublicHome() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawingRef = useRef(false);
 
-  // Simulateur & Documents
-  const [bemAvg, setBemAvg] = useState(17.5);
-  const [mathScore, setMathScore] = useState(19.0);
-  const [physScore, setPhysScore] = useState(18.0);
+  // Recherche documents & clin d'œil φ
   const [query, setQuery] = useState("");
   const [showEasterEgg, setShowEasterEgg] = useState(false);
 
@@ -433,8 +562,6 @@ export default function PublicHome() {
     );
   });
 
-  const weightedIndex = ((bemAvg * 2 + mathScore * 2 + physScore) / 5).toFixed(2);
-
   function getCanvasCoords(e: React.PointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current;
     if (!canvas) return { x: 0, y: 0 };
@@ -492,44 +619,52 @@ export default function PublicHome() {
       : "var(--font-sans-fr), system-ui, sans-serif",
   };
 
+  const fbIframeUrl = FACEBOOK_PAGE_URL
+    ? `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(
+        FACEBOOK_PAGE_URL
+      )}&tabs=timeline&width=500&height=430&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true`
+    : null;
+
   return (
     <div
       dir={isRtl ? "rtl" : "ltr"}
       style={bodyFontStyle}
       className="min-h-screen bg-[#FAF7F0] text-[#0B192C] selection:bg-[#0F766E] selection:text-white"
     >
-      {/* Barre de progression dorée / émeraude au défilement */}
-      <div className="fixed left-0 top-0 z-[60] h-[3px] w-full bg-transparent">
+      {/* Barre de progression */}
+      <div className="fixed left-0 top-0 z-[90] h-[3px] w-full bg-transparent">
         <div
           style={{ width: `${scrollProgress}%` }}
           className="h-full bg-gradient-to-r from-[#14B8A6] via-[#E8C87D] to-[#D97757] transition-[width] duration-150"
         />
       </div>
 
-      {/* Navigation */}
-      <header className="sticky top-0 z-50 border-b border-[#C49A45]/25 bg-[#0B192C]/92 text-[#FAF7F0] shadow-[0_8px_30px_rgba(6,16,30,0.28)] backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+      {/* Remarque 1 : En-tête verre fumé opaque toujours lisible sur fond clair + menu Histoire 100% opaque */}
+      <header className="sticky top-0 z-[70] border-b border-[#C49A45]/35 bg-[#0B192C]/95 text-[#FAF7F0] shadow-[0_10px_32px_-8px_rgba(6,16,30,0.45)] backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-3">
           <Link href="/" className="group flex items-center gap-3">
             <LyceeEmblem className="h-10 w-10 shrink-0 transition-transform duration-500 group-hover:rotate-12" />
-            <div className="leading-tight">
+            <div className="space-y-1">
               <p
                 style={headingFontStyle}
-                className="text-base font-semibold tracking-wide text-[#FAF7F0] sm:text-lg"
+                className={`text-base font-semibold tracking-wide text-[#FAF7F0] sm:text-lg ${
+                  isRtl ? "leading-relaxed" : "leading-tight"
+                }`}
               >
                 {t.brand}
               </p>
-              <p className="text-[11px] tracking-wide text-[#5EEAD4]">
+              <p className="text-[11px] leading-none tracking-wide text-[#5EEAD4]">
                 {t.subBrand}
               </p>
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-7 text-sm text-[#FAF7F0]/85 md:flex">
+          <nav className="hidden items-center gap-6 text-sm font-medium text-[#FAF7F0] lg:flex">
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setHistoryOpen((o) => !o)}
-                className="inline-flex items-center gap-1.5 py-2 transition-colors hover:text-[#F3D689]"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[#FAF7F0] transition-colors hover:bg-[#132B47] hover:text-[#F3D689]"
               >
                 <span>{t.navHistory}</span>
                 <span className="text-[10px] text-[#5EEAD4]">▾</span>
@@ -538,7 +673,7 @@ export default function PublicHome() {
               {historyOpen && (
                 <div
                   onMouseLeave={() => setHistoryOpen(false)}
-                  className={`absolute top-full mt-2 w-80 rounded-2xl border border-[#C49A45]/40 bg-[#0B192C]/98 p-3 shadow-2xl backdrop-blur-lg ${
+                  className={`absolute top-full z-[80] mt-2 w-80 rounded-2xl border border-[#C49A45]/55 bg-[#0B192C] p-3 text-[#FAF7F0] shadow-[0_24px_60px_-10px_rgba(4,12,24,0.92)] ${
                     isRtl ? "right-0" : "left-0"
                   }`}
                 >
@@ -551,7 +686,7 @@ export default function PublicHome() {
                         key={ch.slug}
                         href={`/histoire#${ch.slug}`}
                         onClick={() => setHistoryOpen(false)}
-                        className="flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#132B47]"
+                        className="flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#152E4D]"
                       >
                         <span
                           style={{
@@ -563,12 +698,8 @@ export default function PublicHome() {
                           {ch.num}.
                         </span>
                         <div>
-                          <p className="text-xs font-semibold text-[#FAF7F0]">
-                            {ch.title}
-                          </p>
-                          <p className="mt-0.5 text-[11px] text-[#FAF7F0]/60">
-                            {ch.subtitle}
-                          </p>
+                          <p className="text-xs font-semibold text-[#FAF7F0]">{ch.title}</p>
+                          <p className="mt-0.5 text-[11px] text-[#FAF7F0]/70">{ch.subtitle}</p>
                         </div>
                       </Link>
                     ))}
@@ -580,6 +711,9 @@ export default function PublicHome() {
             <a href="#admissions" className="transition-colors hover:text-[#F3D689]">
               {t.navAdmissions}
             </a>
+            <a href="#clubs" className="transition-colors hover:text-[#F3D689]">
+              {t.navClubs}
+            </a>
             <a href="#defi" className="transition-colors hover:text-[#F3D689]">
               {t.navChallenge}
             </a>
@@ -588,14 +722,34 @@ export default function PublicHome() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setLocale(locale === "fr" ? "ar" : "fr")}
-              className="rounded-lg border border-[#14B8A6]/45 bg-[#0F766E]/20 px-3 py-1.5 text-xs font-medium text-[#5EEAD4] transition-colors hover:border-[#5EEAD4] hover:bg-[#0F766E]/35"
+          <div className="flex items-center gap-2">
+            {/* Sélecteur trilingue AR | FR | EN (Remarque 10) */}
+            <div
+              dir="ltr"
+              className="flex overflow-hidden rounded-lg border border-[#14B8A6]/45 bg-[#081526]"
             >
-              {locale === "fr" ? "العربية" : "FR"}
-            </button>
+              {(
+                [
+                  { id: "ar", label: "ع" },
+                  { id: "fr", label: "FR" },
+                  { id: "en", label: "EN" },
+                ] as const
+              ).map((lang) => (
+                <button
+                  key={lang.id}
+                  type="button"
+                  onClick={() => setLocale(lang.id)}
+                  className={`px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                    locale === lang.id
+                      ? "bg-[#0F766E] text-white"
+                      : "text-[#5EEAD4]/80 hover:bg-[#132B47] hover:text-white"
+                  }`}
+                >
+                  {lang.label}
+                </button>
+              ))}
+            </div>
+
             <Link
               href={isLoggedIn ? "/portal" : "/login"}
               className="btn-prestige-shimmer inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#C49A45] to-[#E0B862] px-3.5 py-1.5 text-xs font-semibold text-[#0B192C] shadow-md transition-transform hover:scale-[1.02]"
@@ -607,7 +761,7 @@ export default function PublicHome() {
         </div>
       </header>
 
-      {/* HERO IMMERSIF — Lueurs émeraude/saphir/ocre, symboles flottants & pont interactif */}
+      {/* HERO IMMERSIF */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#081424] via-[#0B1E36] to-[#0D2C3A] text-[#FAF7F0]">
         <KhatamPatternOverlay
           color="#C49A45"
@@ -617,73 +771,64 @@ export default function PublicHome() {
         />
         <FloatingMathField tone="dark" />
 
-        {/* Lueurs d'ambiance subtiles */}
-        <div
-          aria-hidden="true"
-          className="animate-ambient-orb pointer-events-none absolute -left-24 top-16 h-80 w-80 rounded-full bg-[#1D4E89]/35 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="animate-ambient-orb pointer-events-none absolute right-10 top-10 h-72 w-72 rounded-full bg-[#0F766E]/30 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="animate-ambient-orb pointer-events-none absolute bottom-10 left-1/3 h-64 w-64 rounded-full bg-[#B85D3B]/18 blur-3xl"
-        />
+        <div aria-hidden="true" className="animate-ambient-orb pointer-events-none absolute -left-24 top-16 h-80 w-80 rounded-full bg-[#1D4E89]/35 blur-3xl" />
+        <div aria-hidden="true" className="animate-ambient-orb pointer-events-none absolute right-10 top-10 h-72 w-72 rounded-full bg-[#0F766E]/30 blur-3xl" />
+        <div aria-hidden="true" className="animate-ambient-orb pointer-events-none absolute bottom-10 left-1/3 h-64 w-64 rounded-full bg-[#B85D3B]/18 blur-3xl" />
 
         <div className="relative z-10 mx-auto max-w-6xl px-6 pb-16 pt-14 sm:pb-20 sm:pt-20">
           <div className="grid items-center gap-12 lg:grid-cols-12">
-            {/* Texte principal */}
             <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#14B8A6]/45 bg-[#0F766E]/20 px-4 py-1.5 text-xs font-medium text-[#5EEAD4] shadow-sm backdrop-blur-sm">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#14B8A6]/45 bg-[#0F766E]/25 px-4 py-1.5 text-xs font-medium text-[#5EEAD4] shadow-sm backdrop-blur-sm">
                 <span className="h-2 w-2 rounded-full bg-[#5EEAD4] shadow-[0_0_8px_#5EEAD4]" />
                 <span>{t.eyebrow}</span>
               </div>
 
+              {/* Remarque 2 : Interligne aéré pour les titres en arabe */}
               <h1
                 style={headingFontStyle}
-                className="mt-6 text-4xl font-semibold leading-[1.1] tracking-tight text-[#FAF7F0] sm:text-5xl lg:text-[3.5rem]"
+                className={`mt-7 text-4xl font-semibold tracking-tight text-[#FAF7F0] sm:text-5xl lg:text-[3.4rem] ${
+                  isRtl ? "leading-[1.5] sm:leading-[1.48]" : "leading-[1.12]"
+                }`}
               >
                 {t.heroTitle}
               </h1>
 
-              <p className="mt-6 max-w-xl text-sm leading-relaxed text-[#FAF7F0]/80 sm:text-base">
+              <p
+                className={`mt-6 max-w-xl text-sm text-[#FAF7F0]/80 sm:text-base ${
+                  isRtl ? "leading-[1.9]" : "leading-relaxed"
+                }`}
+              >
                 {t.heroSubtitle}
               </p>
 
               <div className="mt-9 flex flex-wrap items-center gap-3.5">
                 <a
                   href="#histoire"
-                  className="btn-prestige-shimmer inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#C49A45] via-[#DFB763] to-[#C49A45] px-6 py-3 text-sm font-semibold text-[#0B192C] shadow-[0_10px_30px_-8px_rgba(196,154,69,0.65)] transition-transform hover:-translate-y-0.5"
+                  className="btn-prestige-shimmer inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#C49A45] via-[#DFB763] to-[#C49A45] px-6 py-3 text-sm font-semibold text-[#0B192C] shadow-[0_12px_32px_-8px_rgba(196,154,69,0.65)] transition-transform hover:-translate-y-0.5"
                 >
                   {t.ctaHistory}
                 </a>
                 <a
                   href="#admissions"
-                  className="inline-flex items-center justify-center rounded-xl border border-[#5EEAD4]/40 bg-[#0F766E]/15 px-6 py-3 text-sm font-medium text-[#FAF7F0] backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#5EEAD4] hover:bg-[#0F766E]/30"
+                  className="inline-flex items-center justify-center rounded-xl border border-[#5EEAD4]/40 bg-[#0F766E]/20 px-6 py-3 text-sm font-medium text-[#FAF7F0] shadow-md backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#5EEAD4] hover:bg-[#0F766E]/35"
                 >
                   {t.ctaAdmissions}
                 </a>
               </div>
             </div>
 
-            {/* Blueprint animé du Pont de Constantine */}
             <div className="lg:col-span-6">
-              <ConstantineCatenaryCanvas />
+              <ConstantineCatenaryCanvas locale={locale} />
             </div>
           </div>
 
-          {/* 4 compteurs animés qui défilent jusqu'à leur valeur */}
           <div className="mt-14 grid grid-cols-2 gap-4 border-t border-[#C49A45]/25 pt-8 sm:grid-cols-4">
             {t.stats.map((item) => (
               <div
                 key={item.label}
-                className="group rounded-2xl border border-[#C49A45]/25 bg-[#0A192E]/75 px-5 py-4 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.5)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#5EEAD4]/55"
+                className="group rounded-2xl border border-[#C49A45]/25 bg-[#0A192E]/80 px-5 py-4 shadow-[0_14px_34px_-12px_rgba(0,0,0,0.55),0_4px_12px_-4px_rgba(0,0,0,0.3)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#5EEAD4]/55"
               >
-                <p
-                  style={headingFontStyle}
-                  className={`text-2xl font-bold sm:text-3xl ${item.accent}`}
-                >
+                <p style={headingFontStyle} className={`text-2xl font-bold sm:text-3xl ${item.accent}`}>
                   <AnimatedCounter
                     start={item.start}
                     end={item.end}
@@ -691,18 +836,16 @@ export default function PublicHome() {
                     suffix={item.suffix}
                   />
                 </p>
-                <p className="mt-1 text-xs text-[#FAF7F0]/75">{item.label}</p>
+                <p className="mt-1.5 text-xs text-[#FAF7F0]/75">{item.label}</p>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Frise d'arches polylobées avec cabochons zellige */}
         <BeyArcadeDivider />
       </section>
 
       <main className="relative overflow-hidden">
-        {/* Rosaces décoratives tournantes en arrière-plan clair */}
         <div className="pointer-events-none absolute -right-12 top-24 opacity-25">
           <ZelligeRosette className="h-44 w-44" />
         </div>
@@ -711,7 +854,7 @@ export default function PublicHome() {
         </div>
 
         <div className="relative z-10 mx-auto max-w-6xl space-y-28 px-6 py-24">
-          {/* SECTION 1 — LES 4 PILIERS D'HISTOIRE EN ARCS COLORÉS DU PALAIS D'AHMED BEY */}
+          {/* SECTION 1 — LES 4 PILIERS D'HISTOIRE */}
           <section id="histoire" className="scroll-mt-24">
             <ScrollReveal className="mx-auto max-w-2xl text-center">
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0F766E]">
@@ -719,7 +862,9 @@ export default function PublicHome() {
               </p>
               <h2
                 style={headingFontStyle}
-                className="mt-2 text-3xl font-semibold tracking-tight text-[#0B192C] sm:text-4xl"
+                className={`mt-2 text-3xl font-semibold tracking-tight text-[#0B192C] sm:text-4xl ${
+                  isRtl ? "leading-[1.45]" : "leading-tight"
+                }`}
               >
                 {t.historySectionTitle}
               </h2>
@@ -732,13 +877,12 @@ export default function PublicHome() {
               {t.historyChapters.map((chapter, idx) => {
                 const theme = PILLAR_THEMES[idx];
                 return (
-                  <ScrollReveal key={chapter.slug} delay={idx * 100}>
+                  <ScrollReveal key={chapter.slug} delay={idx * 90}>
                     <Link
                       href={`/histoire#${chapter.slug}`}
-                      className={`group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#C49A45]/25 bg-white shadow-[0_14px_34px_-16px_rgba(11,25,44,0.16)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_24px_50px_-18px_rgba(11,25,44,0.28)] ${theme.borderHover}`}
+                      className={`group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#C49A45]/25 bg-white shadow-[0_12px_30px_-10px_rgba(11,25,44,0.14),0_4px_12px_-4px_rgba(11,25,44,0.06)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_26px_54px_-16px_rgba(11,25,44,0.26),0_8px_20px_-6px_rgba(11,25,44,0.1)] ${theme.borderHover}`}
                     >
                       <div>
-                        {/* Couronne architecturale colorée (Palais d'Ahmed Bey) */}
                         <div className={`bg-gradient-to-br ${theme.headerBg} px-3 pt-4`}>
                           <AhmedBeyArchCrown
                             stroke="#F3D689"
@@ -755,11 +899,13 @@ export default function PublicHome() {
                           </span>
                           <h3
                             style={headingFontStyle}
-                            className="mt-3 text-xl font-semibold leading-snug text-[#0B192C]"
+                            className={`mt-3 text-xl font-semibold text-[#0B192C] ${
+                              isRtl ? "leading-[1.45]" : "leading-snug"
+                            }`}
                           >
                             {chapter.title}
                           </h3>
-                          <p className={`mt-1 text-xs font-semibold ${theme.badgeText}`}>
+                          <p className={`mt-1.5 text-xs font-semibold ${theme.badgeText}`}>
                             {chapter.subtitle}
                           </p>
                           <p className="mt-3 text-xs leading-relaxed text-[#475569]">
@@ -768,7 +914,7 @@ export default function PublicHome() {
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between border-t border-[#0B192C]/8 bg-[#FAF7F0]/60 px-6 py-3.5 text-xs font-semibold text-[#0B192C]">
+                      <div className="flex items-center justify-between border-t border-[#0B192C]/8 bg-[#FAF7F0]/70 px-6 py-3.5 text-xs font-semibold text-[#0B192C]">
                         <span>{t.openChapter}</span>
                         <span className="text-[#C49A45] transition-transform duration-300 group-hover:translate-x-1.5">
                           {isRtl ? "←" : "→"}
@@ -781,7 +927,7 @@ export default function PublicHome() {
             </div>
           </section>
 
-          {/* SECTION 2 — CARTE DE TOUT L'EST ALGÉRIEN, SIMULATEUR & DOCUMENTS OFFICIELS */}
+          {/* SECTION 2 — CARTE DE L'EST + FORMULE OFFICIELLE + DOCUMENTS (sans simulateur ni IA fixe) */}
           <section id="admissions" className="scroll-mt-24">
             <ScrollReveal className="max-w-2xl">
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#B85D3B]">
@@ -789,7 +935,9 @@ export default function PublicHome() {
               </p>
               <h2
                 style={headingFontStyle}
-                className="mt-2 text-3xl font-semibold tracking-tight text-[#0B192C] sm:text-4xl"
+                className={`mt-2 text-3xl font-semibold tracking-tight text-[#0B192C] sm:text-4xl ${
+                  isRtl ? "leading-[1.45]" : "leading-tight"
+                }`}
               >
                 {t.admissionsTitle}
               </h2>
@@ -799,101 +947,59 @@ export default function PublicHome() {
             </ScrollReveal>
 
             <div className="mt-10 grid gap-8 lg:grid-cols-12">
-              {/* Carte interactive complète de l'Est algérien */}
               <ScrollReveal className="lg:col-span-7">
-                <EasternAlgeriaMap isRtl={isRtl} />
+                <EasternAlgeriaMap locale={locale} />
               </ScrollReveal>
 
-              {/* Simulateur pédagogique + Documents officiels Supabase */}
               <ScrollReveal delay={120} className="space-y-6 lg:col-span-5">
-                <div className="rounded-3xl border border-[#C49A45]/30 bg-white p-6 shadow-[0_14px_34px_-16px_rgba(11,25,44,0.14)]">
-                  <div className="flex items-center justify-between gap-4 border-b border-[#0B192C]/10 pb-4">
-                    <h3
-                      style={headingFontStyle}
-                      className="text-xl font-semibold text-[#0B192C]"
-                    >
-                      {t.simTitle}
-                    </h3>
-                    <div className="rounded-xl bg-gradient-to-br from-[#0B192C] to-[#0F766E] px-3.5 py-2 text-center shadow-md">
-                      <p className="text-[9px] uppercase tracking-wider text-[#5EEAD4]">
-                        {t.simResultLabel}
-                      </p>
-                      <p className="font-mono text-base font-bold text-[#FAF7F0]">
-                        {weightedIndex}/20
-                      </p>
+                {/* Remarque 4 : Formule officielle (Note Maths BEM x 2 + Moyenne BEM) / 3 */}
+                <div className="relative overflow-hidden rounded-3xl border border-[#C49A45]/40 bg-white p-6 shadow-[0_14px_34px_-12px_rgba(11,25,44,0.16),0_4px_12px_-4px_rgba(11,25,44,0.06)]">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#0F766E]">
+                    {t.formulaTag}
+                  </p>
+                  <h3
+                    style={headingFontStyle}
+                    className={`mt-1.5 text-2xl font-semibold text-[#0B192C] ${
+                      isRtl ? "leading-[1.4]" : "leading-snug"
+                    }`}
+                  >
+                    {t.formulaTitle}
+                  </h3>
+
+                  <div className="mt-5 rounded-2xl border border-[#C49A45]/40 bg-gradient-to-br from-[#0B192C] via-[#10243E] to-[#0D323A] px-4 py-6 text-center text-[#FAF7F0] shadow-inner">
+                    <p className="text-xs font-semibold text-[#5EEAD4]">
+                      {t.formulaResult} =
+                    </p>
+                    <div className="mt-3 inline-flex flex-col items-center">
+                      <div className="flex flex-wrap items-center justify-center gap-1.5 px-2 text-xs font-semibold text-[#FAF7F0] sm:text-sm">
+                        <span className="rounded-md bg-[#C49A45]/20 px-2 py-1 text-[#F3D689]">
+                          ({t.formulaMath} × 2)
+                        </span>
+                        <span className="font-mono text-[#5EEAD4]">+</span>
+                        <span className="rounded-md bg-[#14B8A6]/20 px-2 py-1 text-[#FAF7F0]">
+                          {t.formulaBem}
+                        </span>
+                      </div>
+                      <div className="my-2.5 h-[2px] w-full rounded-full bg-gradient-to-r from-[#14B8A6] via-[#F3D689] to-[#14B8A6]" />
+                      <span className="font-mono text-lg font-bold text-[#F3D689]">3</span>
                     </div>
                   </div>
 
-                  <div className="mt-5 space-y-4 text-xs">
-                    <div>
-                      <div className="flex justify-between font-medium text-[#0B192C]">
-                        <span>{t.simBem}</span>
-                        <span className="font-mono font-semibold text-[#1D4E89]">
-                          {bemAvg.toFixed(1)}
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min="14"
-                        max="20"
-                        step="0.25"
-                        value={bemAvg}
-                        onChange={(e) => setBemAvg(Number(e.target.value))}
-                        className="mt-1.5 w-full accent-[#1D4E89]"
-                      />
-                    </div>
-
-                    <div>
-                      <div className="flex justify-between font-medium text-[#0B192C]">
-                        <span>{t.simMath}</span>
-                        <span className="font-mono font-semibold text-[#0F766E]">
-                          {mathScore.toFixed(1)}
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min="14"
-                        max="20"
-                        step="0.5"
-                        value={mathScore}
-                        onChange={(e) => setMathScore(Number(e.target.value))}
-                        className="mt-1.5 w-full accent-[#0F766E]"
-                      />
-                    </div>
-
-                    <div>
-                      <div className="flex justify-between font-medium text-[#0B192C]">
-                        <span>{t.simPhys}</span>
-                        <span className="font-mono font-semibold text-[#B85D3B]">
-                          {physScore.toFixed(1)}
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min="14"
-                        max="20"
-                        step="0.5"
-                        value={physScore}
-                        onChange={(e) => setPhysScore(Number(e.target.value))}
-                        className="mt-1.5 w-full accent-[#B85D3B]"
-                      />
-                    </div>
-                  </div>
-
-                  <p className="mt-4 rounded-xl bg-[#FAF7F0] px-3.5 py-2.5 text-[11px] leading-relaxed text-[#475569]">
-                    {t.simNote}
+                  <p className="mt-4 rounded-xl bg-[#FAF7F0] px-3.5 py-2.5 text-xs leading-relaxed text-[#475569]">
+                    {t.formulaNote}
                   </p>
                 </div>
-<VisitorAiBox locale={locale} />
 
-                {/* Assistant Visiteurs — Documents officiels */}
-                <div className="rounded-3xl border border-[#0F766E]/25 bg-white p-6 shadow-[0_14px_34px_-16px_rgba(11,25,44,0.14)]">
+                {/* Documents officiels uniquement (Remarque 5 : assistant IA non flottant supprimé) */}
+                <div className="rounded-3xl border border-[#0F766E]/25 bg-white p-6 shadow-[0_14px_34px_-12px_rgba(11,25,44,0.14),0_4px_12px_-4px_rgba(11,25,44,0.05)]">
+                  <h3 className="text-sm font-semibold text-[#0B192C]">{t.docsTitle}</h3>
+
                   <input
                     type="search"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={t.searchPlaceholder}
-                    className="w-full rounded-xl border border-[#0B192C]/15 bg-[#FAF7F0] px-4 py-2.5 text-sm text-[#0B192C] placeholder:text-[#64748B] focus:border-[#0F766E] focus:outline-none"
+                    className="mt-3 w-full rounded-xl border border-[#0B192C]/15 bg-[#FAF7F0] px-4 py-2.5 text-xs text-[#0B192C] placeholder:text-[#64748B] focus:border-[#0F766E] focus:outline-none sm:text-sm"
                   />
                   <div className="mt-2.5 flex flex-wrap gap-2">
                     {t.quickTopics.map((topic) => (
@@ -919,12 +1025,10 @@ export default function PublicHome() {
                       filteredDocs.map((doc) => (
                         <article
                           key={doc.id}
-                          className="rounded-xl border border-[#0B192C]/10 bg-[#FCF9F2] p-4 transition-colors hover:border-[#0F766E]/45"
+                          className="rounded-xl border border-[#0B192C]/10 bg-[#FCF9F2] p-4 shadow-xs transition-all hover:border-[#0F766E]/45 hover:shadow-sm"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <h3 className="text-sm font-semibold text-[#0B192C]">
-                              {doc.title}
-                            </h3>
+                            <h4 className="text-sm font-semibold text-[#0B192C]">{doc.title}</h4>
                             <span className="rounded-md bg-[#0F766E]/12 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#0F766E]">
                               {doc.category}
                             </span>
@@ -948,10 +1052,102 @@ export default function PublicHome() {
             </div>
           </section>
 
-          {/* SECTION 3 — TABLEAU DE SÉMINAIRE : DÉFI MATHS + ARDOISE INTERACTIVE */}
+          {/* SECTION 3 (Remarque 8) — LES CLUBS DU LYCÉE */}
+          <section id="clubs" className="scroll-mt-24">
+            <ScrollReveal className="flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0F766E]">
+                  {t.clubsTag}
+                </p>
+                <h2
+                  style={headingFontStyle}
+                  className={`mt-2 text-3xl font-semibold tracking-tight text-[#0B192C] sm:text-4xl ${
+                    isRtl ? "leading-[1.45]" : "leading-tight"
+                  }`}
+                >
+                  {t.clubsTitle}
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-[#3A475A]">
+                  {t.clubsSubtitle}
+                </p>
+              </div>
+              {FACEBOOK_PAGE_URL && (
+                <a
+                  href={FACEBOOK_PAGE_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-xl border border-[#0F766E]/35 bg-white px-4 py-2 text-xs font-semibold text-[#0F766E] shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#0F766E] hover:text-white"
+                >
+                  {t.fbCardButton}
+                </a>
+              )}
+            </ScrollReveal>
+
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {LYCEE_CLUBS.map((club, idx) => (
+                <ScrollReveal key={club.id} delay={idx * 70}>
+                  <article className="group flex h-full flex-col justify-between rounded-3xl border border-[#C49A45]/25 bg-white p-6 shadow-[0_12px_30px_-10px_rgba(11,25,44,0.13),0_4px_12px_-4px_rgba(11,25,44,0.06)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#C49A45] hover:shadow-[0_24px_48px_-14px_rgba(11,25,44,0.22)]">
+                    <div>
+                      <div className="flex items-center justify-between gap-3">
+                        <span
+                          className="flex h-11 w-11 items-center justify-center rounded-2xl text-lg font-bold text-[#0B192C] shadow-xs"
+                          style={{ backgroundColor: `${club.accent}30` }}
+                        >
+                          {club.icon}
+                        </span>
+                        <span
+                          className="rounded-full px-3 py-1 font-mono text-[10px] font-semibold"
+                          style={{
+                            backgroundColor: `${club.accent}22`,
+                            color: "#0B192C",
+                          }}
+                        >
+                          {locale === "ar"
+                            ? club.tagAr
+                            : locale === "en"
+                            ? club.tagEn
+                            : club.tagFr}
+                        </span>
+                      </div>
+
+                      <h3
+                        style={headingFontStyle}
+                        className={`mt-4 text-xl font-semibold text-[#0B192C] ${
+                          isRtl ? "leading-[1.45]" : "leading-snug"
+                        }`}
+                      >
+                        {locale === "ar"
+                          ? club.nameAr
+                          : locale === "en"
+                          ? club.nameEn
+                          : club.nameFr}
+                      </h3>
+
+                      <p className="mt-2.5 text-xs leading-relaxed text-[#475569] sm:text-sm">
+                        {locale === "ar"
+                          ? club.descAr
+                          : locale === "en"
+                          ? club.descEn
+                          : club.descFr}
+                      </p>
+                    </div>
+
+                    <div
+                      className="mt-5 h-1 w-12 rounded-full transition-all duration-300 group-hover:w-20"
+                      style={{ backgroundColor: club.accent }}
+                    />
+                  </article>
+                </ScrollReveal>
+              ))}
+            </div>
+
+            <p className="mt-5 text-center text-xs text-[#64748B]">{t.clubsFbNote}</p>
+          </section>
+
+          {/* SECTION 4 (Remarque 9) — DÉFI MATHS EN ARABE EN PREMIER */}
           <ScrollReveal>
             <section id="defi" className="scroll-mt-24">
-              <div className="relative overflow-hidden rounded-3xl border border-[#C49A45]/45 bg-gradient-to-br from-[#09182B] via-[#0D243C] to-[#0B3238] p-7 text-[#FAF7F0] shadow-[0_28px_70px_-20px_rgba(8,20,36,0.7)] sm:p-11">
+              <div className="relative overflow-hidden rounded-3xl border border-[#C49A45]/45 bg-gradient-to-br from-[#09182B] via-[#0D243C] to-[#0B3238] p-7 text-[#FAF7F0] shadow-[0_28px_70px_-20px_rgba(8,20,36,0.72)] sm:p-11">
                 <KhatamPatternOverlay
                   color="#C49A45"
                   accentColor="#14B8A6"
@@ -967,7 +1163,9 @@ export default function PublicHome() {
                     </p>
                     <h2
                       style={headingFontStyle}
-                      className="mt-1.5 text-3xl font-semibold tracking-tight text-[#FAF7F0]"
+                      className={`mt-1.5 text-3xl font-semibold tracking-tight text-[#FAF7F0] ${
+                        isRtl ? "leading-[1.45]" : "leading-tight"
+                      }`}
                     >
                       {t.challengeTitle}
                     </h2>
@@ -988,13 +1186,16 @@ export default function PublicHome() {
                   </p>
                 ) : challenge ? (
                   <div className="relative z-10 mt-7">
+                    {/* Titre arabe affiché en priorité */}
                     <h3
                       style={headingFontStyle}
-                      className="text-2xl font-semibold text-[#F3D689]"
+                      className={`text-2xl font-semibold text-[#F3D689] ${
+                        isRtl ? "leading-[1.45]" : "leading-snug"
+                      }`}
                     >
-                      {locale === "ar" && challenge.title_ar
-                        ? challenge.title_ar
-                        : challenge.title_fr}
+                      {locale === "ar"
+                        ? challenge.title_ar || challenge.title_fr
+                        : challenge.title_fr || challenge.title_ar}
                     </h3>
 
                     <div className="mt-4 rounded-2xl border border-[#C49A45]/35 bg-[#071322]/90 px-6 py-6 text-base leading-relaxed text-[#FAF7F0] shadow-inner sm:text-lg">
@@ -1093,7 +1294,7 @@ export default function PublicHome() {
             </section>
           </ScrollReveal>
 
-          {/* SECTION 4 — PALMARÈS & ACTUALITÉS */}
+          {/* SECTION 5 (Remarque 7) — PALMARÈS, ACTUALITÉS & FLUX FACEBOOK EN DIRECT */}
           <section id="actualites" className="scroll-mt-24">
             <ScrollReveal className="max-w-2xl">
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#9A742B]">
@@ -1101,72 +1302,138 @@ export default function PublicHome() {
               </p>
               <h2
                 style={headingFontStyle}
-                className="mt-2 text-3xl font-semibold tracking-tight text-[#0B192C] sm:text-4xl"
+                className={`mt-2 text-3xl font-semibold tracking-tight text-[#0B192C] sm:text-4xl ${
+                  isRtl ? "leading-[1.45]" : "leading-tight"
+                }`}
               >
                 {t.newsTitle}
               </h2>
             </ScrollReveal>
 
-            <div className="mt-8 grid gap-6 md:grid-cols-2">
-              <ScrollReveal>
-                <article className="relative h-full overflow-hidden rounded-3xl border border-[#C49A45]/45 bg-gradient-to-br from-[#0B192C] via-[#132C4A] to-[#0F4C4A] p-7 text-[#FAF7F0] shadow-[0_20px_45px_-18px_rgba(11,25,44,0.5)]">
-                  <KhatamPatternOverlay
-                    color="#C49A45"
-                    accentColor="#14B8A6"
-                    opacity={0.08}
-                    patternId="khatam-trophy"
-                  />
-                  <div className="relative z-10">
-                    <span className="inline-block rounded-full border border-[#F3D689]/55 bg-[#C49A45]/20 px-3.5 py-1 font-mono text-[11px] font-semibold text-[#F3D689]">
-                      ★ {t.trophyBadge}
-                    </span>
-                    <h3
-                      style={headingFontStyle}
-                      className="mt-4 text-2xl font-semibold leading-snug text-[#FAF7F0]"
-                    >
-                      {t.trophyTitle}
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-[#FAF7F0]/80">
-                      {t.trophyDesc}
-                    </p>
-                  </div>
-                </article>
-              </ScrollReveal>
-
-              {loading ? (
-                <p className="text-sm text-[#64748B]">{t.loading}</p>
-              ) : announcements.length > 0 ? (
-                announcements.map((item, idx) => (
-                  <ScrollReveal key={item.id} delay={(idx + 1) * 90}>
-                    <article className="h-full rounded-3xl border border-[#C49A45]/25 bg-white p-7 shadow-[0_14px_34px_-16px_rgba(11,25,44,0.14)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0F766E]/55 hover:shadow-[0_22px_45px_-18px_rgba(11,25,44,0.22)]">
-                      <div className="flex items-center justify-between gap-3 text-xs text-[#64748B]">
-                        <span className="rounded-md bg-[#B85D3B]/12 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase text-[#B85D3B]">
-                          {item.category}
-                        </span>
-                        <time dateTime={item.created_at}>
-                          {new Date(item.created_at).toLocaleDateString(
-                            locale === "ar" ? "ar-DZ" : "fr-FR",
-                            { day: "numeric", month: "long", year: "numeric" }
-                          )}
-                        </time>
-                      </div>
+            <div className="mt-8 grid gap-6 lg:grid-cols-12">
+              {/* Colonne gauche : Palmarès + Annonces Supabase */}
+              <div className="space-y-6 lg:col-span-7">
+                <ScrollReveal>
+                  <article className="relative overflow-hidden rounded-3xl border border-[#C49A45]/45 bg-gradient-to-br from-[#0B192C] via-[#132C4A] to-[#0F4C4A] p-7 text-[#FAF7F0] shadow-[0_20px_48px_-16px_rgba(11,25,44,0.5)]">
+                    <KhatamPatternOverlay
+                      color="#C49A45"
+                      accentColor="#14B8A6"
+                      opacity={0.08}
+                      patternId="khatam-trophy"
+                    />
+                    <div className="relative z-10">
+                      <span className="inline-block rounded-full border border-[#F3D689]/55 bg-[#C49A45]/20 px-3.5 py-1 font-mono text-[11px] font-semibold text-[#F3D689]">
+                        ★ {t.trophyBadge}
+                      </span>
                       <h3
                         style={headingFontStyle}
-                        className="mt-4 text-2xl font-semibold leading-snug text-[#0B192C]"
+                        className={`mt-4 text-2xl font-semibold text-[#FAF7F0] ${
+                          isRtl ? "leading-[1.45]" : "leading-snug"
+                        }`}
                       >
-                        {locale === "ar" && item.title_ar ? item.title_ar : item.title_fr}
+                        {t.trophyTitle}
                       </h3>
-                      <p className="mt-2.5 text-sm leading-relaxed text-[#3A475A]">
-                        {locale === "ar" && item.content_ar
-                          ? item.content_ar
-                          : item.content_fr}
+                      <p className="mt-3 text-sm leading-relaxed text-[#FAF7F0]/80">
+                        {t.trophyDesc}
                       </p>
-                    </article>
-                  </ScrollReveal>
-                ))
-              ) : (
-                <p className="text-sm text-[#475569]">{t.noNews}</p>
-              )}
+                    </div>
+                  </article>
+                </ScrollReveal>
+
+                <div className="grid gap-5 sm:grid-cols-2">
+                  {loading ? (
+                    <p className="text-sm text-[#64748B]">{t.loading}</p>
+                  ) : announcements.length > 0 ? (
+                    announcements.map((item, idx) => (
+                      <ScrollReveal key={item.id} delay={(idx + 1) * 80}>
+                        <article className="h-full rounded-3xl border border-[#C49A45]/25 bg-white p-6 shadow-[0_12px_30px_-10px_rgba(11,25,44,0.14),0_4px_12px_-4px_rgba(11,25,44,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0F766E]/55 hover:shadow-[0_22px_45px_-16px_rgba(11,25,44,0.22)]">
+                          <div className="flex items-center justify-between gap-3 text-xs text-[#64748B]">
+                            <span className="rounded-md bg-[#B85D3B]/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#B85D3B]">
+                              {item.category}
+                            </span>
+                            <time dateTime={item.created_at}>
+                              {new Date(item.created_at).toLocaleDateString(
+                                locale === "ar" ? "ar-DZ" : locale === "en" ? "en-GB" : "fr-FR",
+                                { day: "numeric", month: "short", year: "numeric" }
+                              )}
+                            </time>
+                          </div>
+                          <h3
+                            style={headingFontStyle}
+                            className={`mt-3 text-xl font-semibold text-[#0B192C] ${
+                              isRtl ? "leading-[1.45]" : "leading-snug"
+                            }`}
+                          >
+                            {locale === "ar" && item.title_ar ? item.title_ar : item.title_fr}
+                          </h3>
+                          <p className="mt-2 text-xs leading-relaxed text-[#3A475A] sm:text-sm">
+                            {locale === "ar" && item.content_ar
+                              ? item.content_ar
+                              : item.content_fr}
+                          </p>
+                        </article>
+                      </ScrollReveal>
+                    ))
+                  ) : (
+                    <p className="text-sm text-[#475569]">{t.noNews}</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Colonne droite : Flux officiel Facebook intégré en direct */}
+              <ScrollReveal delay={100} className="lg:col-span-5">
+                <div className="flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-[#1D4E89]/30 bg-white p-6 shadow-[0_14px_36px_-12px_rgba(11,25,44,0.16),0_4px_12px_-4px_rgba(11,25,44,0.06)]">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 border-b border-[#0B192C]/10 pb-4">
+                      <div>
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1D4E89]">
+                          {t.fbCardTag}
+                        </p>
+                        <h3
+                          style={headingFontStyle}
+                          className="mt-1 text-xl font-semibold text-[#0B192C]"
+                        >
+                          {t.fbCardTitle}
+                        </h3>
+                      </div>
+                      {FACEBOOK_PAGE_URL && (
+                        <a
+                          href={FACEBOOK_PAGE_URL}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="shrink-0 rounded-lg bg-[#1D4E89] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#153B68]"
+                        >
+                          {t.fbCardButton}
+                        </a>
+                      )}
+                    </div>
+
+                    {fbIframeUrl ? (
+                      <div className="mt-4 overflow-hidden rounded-2xl border border-[#0B192C]/10 bg-[#FAF7F0]">
+                        <iframe
+                          src={fbIframeUrl}
+                          title="Facebook Lycée Sadek Hamani"
+                          className="h-[430px] w-full border-0"
+                          loading="lazy"
+                          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                        />
+                      </div>
+                    ) : (
+                      <div className="mt-5 rounded-2xl border border-dashed border-[#1D4E89]/40 bg-[#FAF7F0] p-6 text-center">
+                        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1D4E89]/12 font-serif text-2xl font-bold text-[#1D4E89]">
+                          f
+                        </span>
+                        <h4 className="mt-3 text-sm font-semibold text-[#0B192C]">
+                          {t.fbPendingTitle}
+                        </h4>
+                        <p className="mt-2 text-xs leading-relaxed text-[#475569]">
+                          {t.fbPendingDesc}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </ScrollReveal>
             </div>
           </section>
         </div>
@@ -1186,6 +1453,16 @@ export default function PublicHome() {
           </div>
 
           <div className="flex items-center gap-4">
+            {FACEBOOK_PAGE_URL && (
+              <a
+                href={FACEBOOK_PAGE_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-[#5EEAD4] underline underline-offset-4 hover:text-white"
+              >
+                Facebook
+              </a>
+            )}
             <button
               type="button"
               onClick={() => setShowEasterEgg(true)}
@@ -1208,7 +1485,7 @@ export default function PublicHome() {
       {showEasterEgg && (
         <div
           onClick={() => setShowEasterEgg(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#07111F]/80 p-6 backdrop-blur-sm"
+          className="fixed inset-0 z-[85] flex items-center justify-center bg-[#07111F]/80 p-6 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -1217,10 +1494,7 @@ export default function PublicHome() {
             <p className="font-mono text-xs text-[#5EEAD4]">
               φ = (1 + √5) / 2 ≈ 1.6180339887…
             </p>
-            <h3
-              style={headingFontStyle}
-              className="mt-2 text-2xl font-semibold text-[#F3D689]"
-            >
+            <h3 style={headingFontStyle} className="mt-2 text-2xl font-semibold text-[#F3D689]">
               {t.easterTitle}
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-[#FAF7F0]/85">
@@ -1236,6 +1510,8 @@ export default function PublicHome() {
           </div>
         </div>
       )}
+
+      {/* Seul assistant IA visiteur : flottant en permanence */}
       <FloatingVisitorAi locale={locale} />
     </div>
   );

@@ -6,28 +6,26 @@ export async function POST(request: Request) {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return Response.json(
-        {
-          error:
-            "Clé GEMINI_API_KEY non configurée dans Vercel (Settings - Environment Variables).",
-        },
+        { error: "Clé GEMINI_API_KEY absente dans Vercel." },
         { status: 500 }
       );
     }
 
     const body = (await request.json()) as {
       question?: string;
-      locale?: "fr" | "ar";
+      locale?: "ar" | "fr" | "en";
     };
 
     const question = (body.question ?? "").trim();
     if (!question || question.length > 600) {
       return Response.json(
-        { error: "Veuillez poser une question (max 600 caractères)." },
+        { error: "Question invalide (1 à 600 caractères)." },
         { status: 400 }
       );
     }
 
-    const locale = body.locale === "ar" ? "ar" : "fr";
+    const locale =
+      body.locale === "en" ? "en" : body.locale === "fr" ? "fr" : "ar";
 
     const supabase = await createClient();
     const [docsRes, annRes] = await Promise.all([
@@ -48,28 +46,28 @@ export async function POST(request: Request) {
 
     const knowledgeBase = [
       "IDENTITÉ DE L'ÉTABLISSEMENT :",
-      "- Nom officiel : Lycée Régional des Mathématiques Sadek Hamani (الثانوية الجهوية للرياضيات الصادق حماني).",
-      "- Localisation : Cité Daksi Abdeslam, Constantine (Algérie).",
-      "- Inauguration officielle : 3 octobre 2024.",
-      "- Vocation : Pôle régional d'excellence accueillant les élèves sélectionnés de l'Est et du Sud-Est algérien après le BEM sur moyenne pondérée.",
-      "- Enseignement : Filière Mathématiques complète incluant toutes les matières officielles du programme national (Maths, Physique, SNV, Arabe, Français, Anglais, Histoire-Géo, Philosophie, Sciences Islamiques, Informatique).",
-      "- Sécurité : Les inscriptions libres sur le site sont désactivées ; les comptes sont délivrés uniquement par l'administration.",
+      "- Nom : Lycée Régional des Mathématiques Sadek Hamani (الثانوية الجهوية للرياضيات الصادق حماني), Cité Daksi Abdeslam, Constantine.",
+      "- Inauguration : 3 octobre 2024.",
+      "- Bassin régional : Est, Sud-Est algérien et Illizi (22 wilayas).",
+      "- Formule officielle de moyenne pondérée : (Note Maths au BEM × 2 + Moyenne BEM) / 3.",
+      "- Matières : toutes les matières officielles du lycée algérien (Maths, Physique, SNV, Arabe, Français, Anglais, Histoire-Géo, Philosophie, Sciences Islamiques, Informatique).",
+      "- Sécurité : inscriptions libres désactivées ; comptes délivrés par l'administration.",
       "",
-      "DOCUMENTS OFFICIELS PUBLIÉS :",
+      "DOCUMENTS OFFICIELS :",
       ...docs.map((d) => `[${d.category.toUpperCase()}] ${d.title} : ${d.content}`),
       "",
       "ACTUALITÉS RÉCENTES :",
       ...announcements.map((a) => `- ${a.title_fr} : ${a.content_fr}`),
     ].join("\n");
 
+    const langName =
+      locale === "en" ? "English" : locale === "fr" ? "français" : "العربية";
+
     const systemPrompt = [
       "Tu es l'Assistant Officiel des Visiteurs du Lycée Régional des Mathématiques Sadek Hamani de Constantine.",
-      "1. Réponds UNIQUEMENT à partir de la base officielle ci-dessous, de manière concise (3 à 5 phrases).",
-      "2. N'invente jamais de dates, de seuils de moyenne BEM ou de coordonnées absents des documents.",
-      "3. Si un détail manque, renvoie vers le collège d'origine, la Direction de l'Éducation ou le secrétariat du lycée.",
-      `4. Réponds dans la langue de la question (français ou arabe). Interface actuelle : ${
-        locale === "ar" ? "arabe" : "français"
-      }.`,
+      "1. Réponds UNIQUEMENT à partir de la base officielle ci-dessous, de manière claire et concise (3 à 5 phrases).",
+      "2. N'invente jamais de dates, seuils officiels ou numéros absents des documents.",
+      `3. Réponds dans la langue de la question (arabe, français ou anglais). Langue active de la page : ${langName}.`,
       "",
       knowledgeBase,
     ].join("\n");
@@ -97,7 +95,6 @@ export async function POST(request: Request) {
             encoder.encode(`data: ${JSON.stringify(data)}\n\n`)
           );
         };
-
         try {
           await consumeGeminiSse(streamRes.response, (delta) => {
             sendEvent({ type: "delta", text: delta });
@@ -105,7 +102,7 @@ export async function POST(request: Request) {
           sendEvent({ type: "done", sources: sourceTitles });
         } catch (err) {
           console.error("Visitor stream error:", err);
-          sendEvent({ type: "error", error: "Erreur pendant la réponse." });
+          sendEvent({ type: "error", error: "Stream error." });
         } finally {
           controller.close();
         }
@@ -119,10 +116,7 @@ export async function POST(request: Request) {
       },
     });
   } catch (err) {
-    console.error("Visitor AI unexpected error:", err);
-    return Response.json(
-      { error: "Erreur lors de la consultation de l'assistant." },
-      { status: 500 }
-    );
+    console.error("Visitor AI error:", err);
+    return Response.json({ error: "Erreur assistant." }, { status: 500 });
   }
 }
