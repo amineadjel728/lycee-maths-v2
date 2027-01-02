@@ -122,7 +122,7 @@ export async function POST(request: Request) {
       sessionId?: string | null;
       errorCategory?: string | null;
       history?: ChatMessage[];
-      locale?: "fr" | "ar";
+      locale?: "ar" | "fr" | "en";
     };
 
     const userMessage = (body.message ?? "").trim();
