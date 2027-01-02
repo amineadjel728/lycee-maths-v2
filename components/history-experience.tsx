@@ -1,8 +1,6 @@
 "use client";
 
-import FloatingVisitorAi from "@/components/floating-visitor-ai";
-
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AhmedBeyArchCrown,
@@ -10,16 +8,97 @@ import {
   KhatamPatternOverlay,
   LyceeEmblem,
 } from "@/components/constantine-motifs";
+import FloatingVisitorAi from "@/components/floating-visitor-ai";
 import {
   HISTORY_ACTS,
   type HistoryAct,
   type HistoryActId,
+  type HistoryStep,
 } from "@/lib/history-content";
+import type { Locale } from "@/lib/site-config";
 
-type Locale = "fr" | "ar";
+type BookSpread =
+  | {
+      kind: "step";
+      pageNumber: number;
+      act: HistoryAct;
+      step: HistoryStep;
+      stepIndexInAct: number;
+      actStepsCount: number;
+    }
+  | {
+      kind: "finale";
+      pageNumber: number;
+    };
+
+const UI_COPY = {
+  ar: {
+    backHome: "الرئيسية",
+    memberPortal: "فضاء الأعضاء",
+    coverEyebrow: "كتاب الذاكرة والعلم · قسنطينة",
+    coverTitle: "من الكونية الرياضية إلى صرح الصادق حماني",
+    coverSubtitle: "مخطوط تفاعلي في أربعة فصول",
+    coverPrompt: "مرّر للأسفل لفتح الكتاب وتصفّح فصوله ↓",
+    openBookBtn: "افتح الكتاب",
+    prevPage: "الصفحة السابقة",
+    nextPage: "الصفحة التالية",
+    closeBook: "إغلاق الغلاف",
+    pageLabel: "صفحة",
+    marginaliaLabel: "هامش",
+    finaleTag: "الفصل الخامس · صفحة مفتوحة",
+    finaleTitle: "التكملة تُكتب اليوم… بأقلام تلاميذنا.",
+    finaleBody:
+      "هذه الصفحة شبه بيضاء عن قصد: كل برهان يُنجَز في القسم، كل مشروع نادٍ علمي وكل تتويج قادم سيُضيف سطراً جديداً إلى كتاب الثانوية الجهوية للرياضيات الصادق حماني.",
+    finaleNote: "أول دفعة · قسنطينة 2024 – ∞",
+    ctaHome: "العودة إلى الواجهة الرئيسية",
+    ctaPortal: "دخول فضاء الأعضاء ←",
+  },
+  fr: {
+    backHome: "Accueil",
+    memberPortal: "Espace Membre",
+    coverEyebrow: "Ouvrage de Mémoire & Sciences · Constantine",
+    coverTitle: "De l’universel mathématique au Lycée Sadek Hamani",
+    coverSubtitle: "Un livre interactif en quatre actes",
+    coverPrompt: "Faites défiler pour ouvrir l’ouvrage et tourner les pages ↓",
+    openBookBtn: "Ouvrir l’ouvrage",
+    prevPage: "Page précédente",
+    nextPage: "Page suivante",
+    closeBook: "Refermer",
+    pageLabel: "p.",
+    marginaliaLabel: "En marge",
+    finaleTag: "Chapitre V · Page ouverte sur l’avenir",
+    finaleTitle: "La suite s’écrit aujourd’hui… par nos élèves.",
+    finaleBody:
+      "Cette dernière page reste volontairement presque vierge : chaque démonstration réussie, chaque projet de club et chaque future promotion viendra y inscrire la suite de l’histoire du Lycée Sadek Hamani.",
+    finaleNote: "Constantine · 2024 – ∞",
+    ctaHome: "Retourner à l’accueil",
+    ctaPortal: "Accéder à l’Espace Membre →",
+  },
+  en: {
+    backHome: "Home",
+    memberPortal: "Member Portal",
+    coverEyebrow: "Chronicle of Heritage & Science · Constantine",
+    coverTitle: "From Universal Mathematics to Sadek Hamani High School",
+    coverSubtitle: "An interactive book in four acts",
+    coverPrompt: "Scroll down to open the book and turn each page ↓",
+    openBookBtn: "Open the Book",
+    prevPage: "Previous page",
+    nextPage: "Next page",
+    closeBook: "Close cover",
+    pageLabel: "p.",
+    marginaliaLabel: "Margin note",
+    finaleTag: "Chapter V · An Open Page",
+    finaleTitle: "The next chapter is being written today…",
+    finaleBody:
+      "This final folio is intentionally left open: every theorem proved in class, every student club project, and every graduating class adds new lines to the story of Sadek Hamani Regional High School.",
+    finaleNote: "Constantine · 2024 – ∞",
+    ctaHome: "Return to Home",
+    ctaPortal: "Enter Member Portal →",
+  },
+} as const;
 
 /**
- * Scène visuelle réactive au scroll (0 -> 1) et à l'étape active de chaque acte
+ * Gravures SVG animées à l'encre au rythme exact du scroll
  */
 function ActMotionStage({
   actId,
@@ -40,7 +119,6 @@ function ActMotionStage({
 
     return (
       <svg viewBox="0 0 420 340" fill="none" className="h-full w-full">
-        {/* Grille fine */}
         <g stroke="#38BDF8" strokeOpacity="0.14" strokeWidth="0.7">
           {[50, 110, 170, 230, 290].map((y) => (
             <line key={`mh-${y}`} x1="20" y1={y} x2="400" y2={y} />
@@ -50,20 +128,13 @@ function ActMotionStage({
           ))}
         </g>
 
-        {/* Rectangles d'or emboîtés qui apparaissent progressivement */}
-        <g
-          stroke="#F3D689"
-          strokeOpacity={0.25 + p * 0.55}
-          strokeWidth="1.1"
-          style={{ transition: "stroke-opacity 300ms" }}
-        >
+        <g stroke="#F3D689" strokeOpacity={0.25 + p * 0.55} strokeWidth="1.1">
           <rect x="65" y="65" width="290" height="180" />
           <line x1="245" y1="65" x2="245" y2="245" />
           <line x1="245" y1="176" x2="355" y2="176" />
           <line x1="288" y1="176" x2="288" y2="245" />
         </g>
 
-        {/* Spirale de Fibonacci tracée en direct par le scroll */}
         <path
           d="M65 245 A180 180 0 0 1 245 65 A110 110 0 0 1 355 175 A68 68 0 0 1 287 243 A42 42 0 0 1 245 201 A26 26 0 0 1 271 175"
           stroke="#38BDF8"
@@ -73,12 +144,11 @@ function ActMotionStage({
           strokeDashoffset={spiralOffset}
         />
 
-        {/* Cercle trigonométrique d'Euler tournant avec le scroll */}
         <g transform={`translate(210, 170) rotate(${orbitAngle})`}>
           <circle
             r="74"
             stroke="#F3D689"
-            strokeOpacity={activeStepIndex >= 2 ? 0.75 : 0.22}
+            strokeOpacity={activeStepIndex >= 2 ? 0.8 : 0.25}
             strokeWidth="1.2"
             strokeDasharray="5 5"
           />
@@ -88,51 +158,22 @@ function ActMotionStage({
             x2="74"
             y2="0"
             stroke="#5EEAD4"
-            strokeOpacity={activeStepIndex >= 2 ? 0.9 : 0.25}
+            strokeOpacity={activeStepIndex >= 2 ? 0.9 : 0.3}
             strokeWidth="1.4"
           />
           <circle cx="74" cy="0" r="4.5" fill="#F3D689" />
         </g>
 
-        {/* Formules dynamiques selon l'étape */}
-        <text
-          x="36"
-          y="46"
-          fill="#38BDF8"
-          fillOpacity={activeStepIndex === 0 ? 1 : 0.35}
-          fontSize="12"
-          fontFamily="monospace"
-        >
+        <text x="36" y="46" fill="#38BDF8" fillOpacity={activeStepIndex === 0 ? 1 : 0.35} fontSize="12" fontFamily="monospace">
           φ = (1 + √5) / 2
         </text>
-        <text
-          x="265"
-          y="46"
-          fill="#F3D689"
-          fillOpacity={activeStepIndex === 1 ? 1 : 0.35}
-          fontSize="12"
-          fontFamily="monospace"
-        >
+        <text x="260" y="46" fill="#F3D689" fillOpacity={activeStepIndex === 1 ? 1 : 0.35} fontSize="12" fontFamily="monospace">
           ax² + bx + c = 0
         </text>
-        <text
-          x="36"
-          y="305"
-          fill="#5EEAD4"
-          fillOpacity={activeStepIndex === 2 ? 1 : 0.35}
-          fontSize="13"
-          fontFamily="monospace"
-        >
+        <text x="36" y="305" fill="#5EEAD4" fillOpacity={activeStepIndex === 2 ? 1 : 0.35} fontSize="13" fontFamily="monospace">
           e^(iπ) + 1 = 0
         </text>
-        <text
-          x="232"
-          y="305"
-          fill="#FAF7F0"
-          fillOpacity={activeStepIndex === 3 ? 1 : 0.35}
-          fontSize="12"
-          fontFamily="monospace"
-        >
+        <text x="228" y="305" fill="#FAF7F0" fillOpacity={activeStepIndex === 3 ? 1 : 0.35} fontSize="12" fontFamily="monospace">
           ∀n∈ℕ, P(n)⇒P(n+1)
         </text>
       </svg>
@@ -145,51 +186,16 @@ function ActMotionStage({
 
     return (
       <svg viewBox="0 0 420 340" fill="none" className="h-full w-full">
-        {/* Astrolabe d'Ibn al-Qunfudh (tourne avec le scroll) */}
         <g transform={`translate(210, 118) rotate(${astrolabeRotate})`}>
-          <circle
-            r="72"
-            stroke="#F3D689"
-            strokeOpacity={activeStepIndex === 0 ? 0.85 : 0.28}
-            strokeWidth="1.2"
-          />
-          <circle
-            r="52"
-            stroke="#2DD4BF"
-            strokeOpacity={activeStepIndex === 0 ? 0.85 : 0.28}
-            strokeWidth="1"
-            strokeDasharray="4 4"
-          />
-          <rect
-            x="-36"
-            y="-36"
-            width="72"
-            height="72"
-            stroke="#F3D689"
-            strokeOpacity="0.35"
-            strokeWidth="0.9"
-          />
-          <rect
-            x="-36"
-            y="-36"
-            width="72"
-            height="72"
-            transform="rotate(45)"
-            stroke="#2DD4BF"
-            strokeOpacity="0.45"
-            strokeWidth="0.9"
-          />
+          <circle r="72" stroke="#F3D689" strokeOpacity={activeStepIndex === 0 ? 0.9 : 0.3} strokeWidth="1.2" />
+          <circle r="52" stroke="#2DD4BF" strokeOpacity={activeStepIndex === 0 ? 0.9 : 0.3} strokeWidth="1" strokeDasharray="4 4" />
+          <rect x="-36" y="-36" width="72" height="72" stroke="#F3D689" strokeOpacity="0.38" strokeWidth="0.9" />
+          <rect x="-36" y="-36" width="72" height="72" transform="rotate(45)" stroke="#2DD4BF" strokeOpacity="0.45" strokeWidth="0.9" />
           <circle cx="0" cy="-72" r="3.5" fill="#F3D689" />
           <circle cx="72" cy="0" r="3" fill="#2DD4BF" />
         </g>
 
-        {/* Galerie d'arches du Palais d'Ahmed Bey */}
-        <g
-          stroke="#F3D689"
-          strokeOpacity={activeStepIndex >= 1 ? 0.75 : 0.2}
-          strokeWidth="1.25"
-          style={{ transition: "stroke-opacity 400ms" }}
-        >
+        <g stroke="#F3D689" strokeOpacity={activeStepIndex >= 1 ? 0.8 : 0.22} strokeWidth="1.25">
           {[80, 210, 340].map((cx) => (
             <path
               key={cx}
@@ -198,7 +204,6 @@ function ActMotionStage({
           ))}
         </g>
 
-        {/* Pont suspendu + courbe de la chaînette tracée au scroll */}
         <g>
           <path d="M84 296 V126 H98 V296" stroke="#2DD4BF" strokeOpacity="0.65" strokeWidth="1.3" />
           <path d="M322 296 V126 H336 V296" stroke="#2DD4BF" strokeOpacity="0.65" strokeWidth="1.3" />
@@ -221,7 +226,7 @@ function ActMotionStage({
                 x2={x}
                 y2="224"
                 stroke="#5EEAD4"
-                strokeOpacity={p > idx * 0.12 ? 0.65 : 0.1}
+                strokeOpacity={p > idx * 0.12 ? 0.7 : 0.12}
                 strokeWidth="1"
               />
             );
@@ -237,37 +242,21 @@ function ActMotionStage({
 
   if (actId === "sadek-hamani") {
     const inkOffset = 720 * (1 - p);
-    const haloRadius = 48 + p * 46;
+    const haloRadius = 46 + p * 44;
 
     return (
       <svg viewBox="0 0 420 340" fill="none" className="h-full w-full">
-        {/* Halo lumineux qui s'élargit au fil de la biographie */}
-        <circle
-          cx="210"
-          cy="160"
-          r={haloRadius}
-          fill="#F3D689"
-          fillOpacity={0.08 + p * 0.12}
-        />
-        <circle
-          cx="210"
-          cy="160"
-          r={haloRadius + 24}
-          stroke="#F3D689"
-          strokeOpacity="0.22"
-          strokeDasharray="4 6"
-        />
+        <circle cx="210" cy="160" r={haloRadius} fill="#F3D689" fillOpacity={0.1 + p * 0.12} />
+        <circle cx="210" cy="160" r={haloRadius + 24} stroke="#F3D689" strokeOpacity="0.25" strokeDasharray="4 6" />
 
-        {/* Grande arche d'archive façon Palais */}
         <path
           d="M72 292 V136 C72 114 92 104 110 110 C112 84 140 72 162 84 C174 62 196 56 210 68 C224 56 246 62 258 84 C280 72 308 84 310 110 C328 104 348 114 348 136 V292"
           stroke="#F3D689"
-          strokeOpacity="0.7"
+          strokeOpacity="0.75"
           strokeWidth="1.5"
         />
         <line x1="56" y1="292" x2="364" y2="292" stroke="#D97757" strokeOpacity="0.55" strokeWidth="1.2" />
 
-        {/* Ruban d'encre dorée calligraphique qui se trace au scroll */}
         <path
           d="M44 268 C110 250 120 198 168 188 C202 180 218 206 252 196 C300 182 318 122 378 96"
           stroke="#F3D689"
@@ -277,149 +266,88 @@ function ActMotionStage({
           strokeDashoffset={inkOffset}
         />
 
-        {/* Livre ouvert stylisé — El Tarbiya wa El Taâlim */}
         <g transform="translate(210, 174)">
           <path
             d="M0 24 C-18 14 -48 14 -66 22 V-24 C-48 -32 -18 -32 0 -20 C18 -32 48 -32 66 -24 V22 C48 14 18 14 0 24 Z"
             fill="#1D160C"
-            fillOpacity="0.75"
+            fillOpacity="0.8"
             stroke="#F3D689"
             strokeWidth="1.5"
           />
           <line x1="0" y1="-20" x2="0" y2="24" stroke="#D97757" strokeWidth="1.2" />
-          {/* Lignes lumineuses sur les pages */}
           {[-8, 0, 8].map((ly, idx) => (
-            <g key={ly} stroke="#F3D689" strokeOpacity={activeStepIndex >= idx ? 0.85 : 0.2} strokeWidth="1.1">
+            <g key={ly} stroke="#F3D689" strokeOpacity={activeStepIndex >= idx ? 0.9 : 0.25} strokeWidth="1.1">
               <line x1="-52" y1={ly} x2="-14" y2={ly} />
               <line x1="14" y1={ly} x2="52" y2={ly} />
             </g>
           ))}
         </g>
 
-        {/* Monogramme & légende */}
-        <text
-          x="210"
-          y="256"
-          textAnchor="middle"
-          fill="#F3D689"
-          fontSize="14"
-          fontFamily="Georgia, serif"
-          fontStyle="italic"
-        >
+        <text x="210" y="256" textAnchor="middle" fill="#F3D689" fontSize="14" fontFamily="Georgia, serif" fontStyle="italic">
           El Tarbiya wa El Taâlim
         </text>
-        <text
-          x="210"
-          y="276"
-          textAnchor="middle"
-          fill="#FAF7F0"
-          fillOpacity="0.65"
-          fontSize="10.5"
-          fontFamily="monospace"
-        >
+        <text x="210" y="276" textAnchor="middle" fill="#FAF7F0" fillOpacity="0.7" fontSize="10.5" fontFamily="monospace">
           SADEK HAMANI · CONSTANTINE
         </text>
       </svg>
     );
   }
 
-  // Acte IV : Histoire du Lycée (fond lumineux Ivoire / Or / Émeraude)
+  // Acte IV : Lycée Régional
   const rayProgress = 420 * (1 - p);
   const strokeMain = isLight ? "#0B192C" : "#FAF7F0";
 
   return (
     <svg viewBox="0 0 420 340" fill="none" className="h-full w-full">
-      {/* Rayons convergeant de tout l'Est algérien vers Constantine */}
       {[
         { x: 52, y: 74, label: "Béjaïa" },
         { x: 112, y: 46, label: "Jijel" },
         { x: 318, y: 52, label: "Annaba" },
         { x: 372, y: 114, label: "Tébessa" },
-        { x: 342, y: 244, label: "El Oued" },
-        { x: 96, y: 248, label: "Biskra" },
+        { x: 342, y: 240, label: "Illizi" },
+        { x: 96, y: 244, label: "Biskra" },
         { x: 54, y: 162, label: "Sétif" },
       ].map((pt) => (
         <g key={pt.label}>
           <path
-            d={`M${pt.x} ${pt.y} Q${(pt.x + 210) / 2} ${(pt.y + 154) / 2 - 14} 210 154`}
+            d={`M${pt.x} ${pt.y} Q${(pt.x + 210) / 2} ${(pt.y + 150) / 2 - 14} 210 150`}
             stroke="#0F766E"
-            strokeOpacity="0.45"
+            strokeOpacity="0.48"
             strokeWidth="1.4"
             strokeDasharray="420"
             strokeDashoffset={rayProgress}
           />
           <circle cx={pt.x} cy={pt.y} r="3.5" fill="#C49A45" />
-          <text
-            x={pt.x}
-            y={pt.y - 8}
-            textAnchor="middle"
-            fill={strokeMain}
-            fillOpacity="0.6"
-            fontSize="9.5"
-            fontFamily="monospace"
-          >
+          <text x={pt.x} y={pt.y - 8} textAnchor="middle" fill={strokeMain} fillOpacity="0.65" fontSize="9.5" fontFamily="monospace">
             {pt.label}
           </text>
         </g>
       ))}
 
-      {/* Étoile octogonale centrale du lycée qui s'illumine */}
-      <g transform={`translate(210, 154) rotate(${p * 45})`}>
-        <rect x="-34" y="-34" width="68" height="68" fill="#0F766E" fillOpacity="0.12" stroke="#0F766E" strokeWidth="1.4" />
-        <rect
-          x="-34"
-          y="-34"
-          width="68"
-          height="68"
-          transform="rotate(45)"
-          fill="#C49A45"
-          fillOpacity="0.14"
-          stroke="#C49A45"
-          strokeWidth="1.4"
-        />
+      <g transform={`translate(210, 150) rotate(${p * 45})`}>
+        <rect x="-34" y="-34" width="68" height="68" fill="#0F766E" fillOpacity="0.14" stroke="#0F766E" strokeWidth="1.4" />
+        <rect x="-34" y="-34" width="68" height="68" transform="rotate(45)" fill="#C49A45" fillOpacity="0.16" stroke="#C49A45" strokeWidth="1.4" />
       </g>
-      <circle cx="210" cy="154" r="20" fill="#0B192C" stroke="#C49A45" strokeWidth="1.8" />
-      <path
-        d="M218 144H203L212 154L203 164H218"
-        stroke="#FAF7F0"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <circle cx="210" cy="150" r="20" fill="#0B192C" stroke="#C49A45" strokeWidth="1.8" />
+      <path d="M218 140H203L212 150L203 160H218" stroke="#FAF7F0" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
 
-      {/* Frise chronologique vivante en bas */}
       <line x1="48" y1="292" x2="372" y2="292" stroke="#0B192C" strokeOpacity="0.2" strokeWidth="2" />
-      <line
-        x1="48"
-        y1="292"
-        x2={48 + 324 * p}
-        y2="292"
-        stroke="#0F766E"
-        strokeWidth="2.6"
-      />
+      <line x1="48" y1="292" x2={48 + 324 * p} y2="292" stroke="#0F766E" strokeWidth="2.6" />
       {[
         { x: 48, yr: "Oct. 2024" },
-        { x: 210, yr: "112 élèves" },
+        { x: 210, yr: "22 Wilayas" },
         { x: 372, yr: "★ N°1 Wilaya" },
       ].map((m, idx) => (
         <g key={m.yr}>
           <circle
             cx={m.x}
-            cy="292"
+            cy={292}
             r={activeStepIndex >= idx ? 5.5 : 4}
             fill={activeStepIndex >= idx ? "#C49A45" : "#FAF7F0"}
             stroke="#0B192C"
             strokeWidth="1.5"
           />
-          <text
-            x={m.x}
-            y="314"
-            textAnchor="middle"
-            fill="#0B192C"
-            fontSize="10.5"
-            fontWeight="700"
-            fontFamily="monospace"
-          >
+          <text x={m.x} y="314" textAnchor="middle" fill="#0B192C" fontSize="10.5" fontWeight="700" fontFamily="monospace">
             {m.yr}
           </text>
         </g>
@@ -429,316 +357,190 @@ function ActMotionStage({
 }
 
 /**
- * Un acte complet de Scrollytelling avec théâtre visuel sticky + étapes narratives
+ * Gravure de la page finale ouverte sur l'avenir (Chapitre V)
  */
-function ScrollyActSection({
-  act,
-  nextAct,
-  locale,
-}: {
-  act: HistoryAct;
-  nextAct?: HistoryAct;
-  locale: Locale;
-}) {
-  const isRtl = locale === "ar";
-  const isLight = Boolean(act.isLightFinale);
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const stepRefs = useRef<Array<HTMLElement | null>>([]);
-  const [actProgress, setActProgress] = useState(0);
-  const [activeStepIndex, setActiveStepIndex] = useState(0);
-
-  useEffect(() => {
-    let frameId = 0;
-
-    const updateScroll = () => {
-      const el = sectionRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const totalScrollable = Math.max(1, el.offsetHeight - window.innerHeight * 0.6);
-      const raw = (-rect.top + window.innerHeight * 0.25) / totalScrollable;
-      setActProgress(Math.min(1, Math.max(0, raw)));
-
-      // Détecte l'étape la plus centrée dans l'écran
-      const viewportCenter = window.innerHeight * 0.48;
-      let closestIdx = 0;
-      let minDist = Infinity;
-      stepRefs.current.forEach((node, idx) => {
-        if (!node) return;
-        const r = node.getBoundingClientRect();
-        const center = r.top + r.height / 2;
-        const dist = Math.abs(center - viewportCenter);
-        if (dist < minDist) {
-          minDist = dist;
-          closestIdx = idx;
-        }
-      });
-      setActiveStepIndex(closestIdx);
-    };
-
-    const onScroll = () => {
-      cancelAnimationFrame(frameId);
-      frameId = requestAnimationFrame(updateScroll);
-    };
-
-    updateScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      cancelAnimationFrame(frameId);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
-
-  const currentStep = act.steps[activeStepIndex] ?? act.steps[0];
-
-  const headingFontStyle = {
-    fontFamily: isRtl
-      ? "var(--font-serif-ar), Georgia, serif"
-      : "var(--font-serif-fr), Georgia, serif",
-  };
-
+function FinaleQuillPlate({ progress }: { progress: number }) {
+  const strokeOff = 360 * (1 - Math.min(1, progress + 0.35));
   return (
-    <section
-      id={act.id}
-      ref={sectionRef}
-      className={`relative scroll-mt-20 overflow-x-clip border-b bg-gradient-to-b py-20 sm:py-28 ${
-        act.bgGradient
-      } ${
-        isLight
-          ? "border-[#C49A45]/30 text-[#0B192C]"
-          : "border-[#C49A45]/25 text-[#FAF7F0]"
-      }`}
-    >
-      <KhatamPatternOverlay
-        color={isLight ? "#C49A45" : act.secondaryAccent}
-        accentColor={act.accent}
-        opacity={isLight ? 0.08 : 0.06}
-        patternId={`khatam-act-${act.id}`}
+    <svg viewBox="0 0 420 340" fill="none" className="h-full w-full">
+      {/* Lignes de cahier fines */}
+      {[75, 110, 145, 180, 215, 250].map((y) => (
+        <line key={y} x1="42" y1={y} x2="378" y2={y} stroke="#C49A45" strokeOpacity="0.22" strokeWidth="1" />
+      ))}
+
+      {/* Trajectoire d'encre dorée qui continue vers l'infini */}
+      <path
+        d="M58 215 C115 170 155 210 205 168 C242 136 276 168 320 120"
+        stroke="#0F766E"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeDasharray="360"
+        strokeDashoffset={strokeOff}
       />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-6">
-        {/* En-tête de l'acte */}
-        <div className="max-w-3xl">
-          <div className="flex items-center gap-3">
-            <span
-              style={{
-                borderColor: `${act.accent}66`,
-                color: act.accent,
-              }}
-              className="rounded-full border px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.18em]"
-            >
-              {isRtl ? act.tagAr : act.tagFr}
-            </span>
-            <span className="font-mono text-xs opacity-60">
-              {Math.round(actProgress * 100)}%
-            </span>
-          </div>
+      {/* Plume dorée stylisée */}
+      <g transform="translate(322, 118) rotate(-32)">
+        <path d="M0 0 C12 -28 38 -42 58 -48 C48 -24 30 -6 0 0 Z" fill="#C49A45" fillOpacity="0.28" stroke="#C49A45" strokeWidth="1.5" />
+        <line x1="0" y1="0" x2="48" y2="-40" stroke="#0B192C" strokeWidth="1.2" />
+      </g>
 
-          <h2
-            style={headingFontStyle}
-            className="mt-4 text-3xl font-semibold tracking-tight sm:text-5xl"
-          >
-            <span style={{ color: act.accent }} className="mr-3">
-              {act.roman}.
-            </span>
-            {isRtl ? act.titleAr : act.titleFr}
-          </h2>
-
-          <p
-            className={`mt-4 max-w-2xl text-sm leading-relaxed sm:text-base ${
-              isLight ? "text-[#3A475A]" : "text-[#FAF7F0]/75"
-            }`}
-          >
-            {isRtl ? act.leadAr : act.leadFr}
-          </p>
-        </div>
-
-        {/* Cœur Scrollytelling : Théâtre Sticky + Cartes Narratives */}
-        <div className="mt-14 grid items-start gap-10 lg:grid-cols-12">
-          {/* Colonne Sticky : Théâtre animé sous arche du Palais */}
-          <div className="lg:sticky lg:top-28 lg:col-span-6">
-            <div
-              className={`overflow-hidden rounded-3xl border shadow-2xl ${
-                isLight
-                  ? "border-[#C49A45]/45 bg-white/95"
-                  : "border-[#C49A45]/35 bg-[#07111F]/85 backdrop-blur-md"
-              }`}
-            >
-              <div className={isLight ? "bg-[#0B192C] px-4 pt-3" : "px-4 pt-3"}>
-                <AhmedBeyArchCrown
-                  stroke="#F3D689"
-                  accent={act.accent}
-                  className="h-12 w-full"
-                />
-              </div>
-
-              <div className="px-4 pb-2 pt-2">
-                <div className="h-[260px] w-full sm:h-[310px]">
-                  <ActMotionStage
-                    actId={act.id}
-                    progress={actProgress}
-                    activeStepIndex={activeStepIndex}
-                    isLight={isLight}
-                  />
-                </div>
-              </div>
-
-              {/* Bandeau légende synchronisé avec l'étape en cours */}
-              <div
-                className={`border-t px-5 py-4 ${
-                  isLight
-                    ? "border-[#0B192C]/10 bg-[#FAF7F0]"
-                    : "border-[#C49A45]/25 bg-[#081526]/90"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    style={{ color: act.accent }}
-                    className="font-mono text-xs font-semibold"
-                  >
-                    {currentStep.formulaOrQuote}
-                  </span>
-                  <span className="font-mono text-[10px] opacity-60">
-                    0{activeStepIndex + 1} / 0{act.steps.length}
-                  </span>
-                </div>
-                <p
-                  className={`mt-1 text-xs ${
-                    isLight ? "text-[#475569]" : "text-[#FAF7F0]/70"
-                  }`}
-                >
-                  {isRtl ? currentStep.captionAr : currentStep.captionFr}
-                </p>
-
-                {/* Jauge d'avancement de l'acte */}
-                <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-[#C49A45]/20">
-                  <div
-                    style={{
-                      width: `${Math.round(actProgress * 100)}%`,
-                      backgroundColor: act.accent,
-                    }}
-                    className="h-full transition-[width] duration-150"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Colonne défilante : Les jalons narratifs */}
-          <div className="space-y-8 lg:col-span-6 lg:py-8">
-            {act.steps.map((step, idx) => {
-              const isActive = idx === activeStepIndex;
-              return (
-                <article
-                  key={step.id}
-                  ref={(el) => {
-                    stepRefs.current[idx] = el;
-                  }}
-                  className={`rounded-3xl border p-7 transition-all duration-500 sm:p-8 ${
-                    isLight
-                      ? isActive
-                        ? "border-[#0F766E] bg-white shadow-[0_22px_50px_-18px_rgba(11,25,44,0.22)]"
-                        : "border-[#C49A45]/25 bg-white/70 opacity-75"
-                      : isActive
-                      ? "border-[#F3D689]/70 bg-[#0D1E34]/95 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)]"
-                      : "border-[#C49A45]/20 bg-[#0A1728]/55 opacity-65"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      style={{ color: act.accent }}
-                      className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em]"
-                    >
-                      {isRtl ? step.eraAr : step.eraFr}
-                    </span>
-                    <span className="font-mono text-xs opacity-45">0{idx + 1}</span>
-                  </div>
-
-                  <h3
-                    style={headingFontStyle}
-                    className="mt-3 text-2xl font-semibold leading-snug sm:text-3xl"
-                  >
-                    {isRtl ? step.titleAr : step.titleFr}
-                  </h3>
-
-                  <p
-                    className={`mt-3 text-sm leading-relaxed sm:text-base ${
-                      isLight ? "text-[#3A475A]" : "text-[#FAF7F0]/80"
-                    }`}
-                  >
-                    {isRtl ? step.bodyAr : step.bodyFr}
-                  </p>
-
-                  <div
-                    className={`mt-5 inline-flex items-center rounded-xl border px-3.5 py-2 font-mono text-xs font-semibold ${
-                      isLight
-                        ? "border-[#0F766E]/30 bg-[#FAF7F0] text-[#0F766E]"
-                        : "border-[#C49A45]/35 bg-[#07111F]/70 text-[#F3D689]"
-                    }`}
-                  >
-                    {step.formulaOrQuote}
-                  </div>
-                </article>
-              );
-            })}
-
-            {/* Carte de transition cinématographique vers l'acte suivant */}
-            {nextAct && (
-              <a
-                href={`#${nextAct.id}`}
-                className="group flex items-center justify-between rounded-2xl border border-[#C49A45]/45 bg-[#0B192C]/80 px-6 py-5 text-[#FAF7F0] transition-all hover:border-[#F3D689] hover:bg-[#102642]"
-              >
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5EEAD4]">
-                    {isRtl ? "الفصل الموالي" : "Acte suivant"}
-                  </p>
-                  <p style={headingFontStyle} className="mt-1 text-xl font-semibold text-[#F3D689]">
-                    {nextAct.roman}. {isRtl ? nextAct.titleAr : nextAct.titleFr}
-                  </p>
-                </div>
-                <span className="text-xl text-[#F3D689] transition-transform group-hover:translate-y-1">
-                  ↓
-                </span>
-              </a>
-            )}
-          </div>
-        </div>
-      </div>
-    </section>
+      {/* Symbole infini discret */}
+      <text x="210" y="298" textAnchor="middle" fill="#9A742B" fontSize="14" fontFamily="monospace">
+        2024 ⟶ ∞
+      </text>
+    </svg>
   );
 }
 
 export default function HistoryExperience() {
-  const [locale, setLocale] = useState<Locale>("fr");
+  // Arabe en premier par défaut
+  const [locale, setLocale] = useState<Locale>("ar");
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const prevSpreadRef = useRef(0);
+
+  const [openProgress, setOpenProgress] = useState(0);
+  const [spreadIndex, setSpreadIndex] = useState(0);
+  const [spreadProgress, setSpreadProgress] = useState(0);
   const [globalProgress, setGlobalProgress] = useState(0);
-  const [activeActId, setActiveActId] = useState<HistoryActId>("mathematiques");
+  const [turningLeaf, setTurningLeaf] = useState<"next" | "prev" | null>(null);
 
   const isRtl = locale === "ar";
+  const ui = UI_COPY[locale];
 
+  // Construction linéaire des 14 doubles-pages (13 jalons + 1 Chapitre V)
+  const spreads: BookSpread[] = useMemo(() => {
+    const list: BookSpread[] = [];
+    let page = 1;
+    for (const act of HISTORY_ACTS) {
+      act.steps.forEach((step, idx) => {
+        list.push({
+          kind: "step",
+          pageNumber: page++,
+          act,
+          step,
+          stepIndexInAct: idx,
+          actStepsCount: act.steps.length,
+        });
+      });
+    }
+    list.push({ kind: "finale", pageNumber: page });
+    return list;
+  }, []);
+
+  const totalSpreads = spreads.length;
+  const openUnits = 1.15;
+  const totalUnits = openUnits + totalSpreads;
+
+  // Mapping précis Scroll -> Ouverture 3D + Page active + Tracé d'encre
   useEffect(() => {
-    const onScroll = () => {
-      const total = document.documentElement.scrollHeight - window.innerHeight;
-      if (total > 0) {
-        setGlobalProgress(Math.min(100, Math.max(0, (window.scrollY / total) * 100)));
-      }
+    let rafId = 0;
 
-      // Détermine l'acte visible
-      for (const act of HISTORY_ACTS) {
-        const el = document.getElementById(act.id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= window.innerHeight * 0.4 && rect.bottom >= window.innerHeight * 0.25) {
-          setActiveActId(act.id);
-          break;
-        }
+    const computeScroll = () => {
+      const track = trackRef.current;
+      if (!track) return;
+
+      const rect = track.getBoundingClientRect();
+      const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
+      const scrolled = Math.min(maxScroll, Math.max(0, -rect.top));
+
+      setGlobalProgress((scrolled / maxScroll) * 100);
+
+      const unitPos = (scrolled / maxScroll) * totalUnits;
+      if (unitPos < openUnits) {
+        setOpenProgress(unitPos / openUnits);
+        setSpreadIndex(0);
+        setSpreadProgress(0);
+      } else {
+        setOpenProgress(1);
+        const after = unitPos - openUnits;
+        const idx = Math.min(totalSpreads - 1, Math.floor(after));
+        const prog = Math.min(1, Math.max(0, after - idx));
+        setSpreadIndex(idx);
+        setSpreadProgress(prog);
       }
     };
 
-    onScroll();
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(computeScroll);
+    };
+
+    computeScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [totalSpreads, totalUnits]);
+
+  // Effet visuel de feuillet qui tourne lorsqu'on change de double-page
+  useEffect(() => {
+    if (openProgress < 0.98) {
+      prevSpreadRef.current = spreadIndex;
+      return;
+    }
+    if (spreadIndex !== prevSpreadRef.current) {
+      setTurningLeaf(spreadIndex > prevSpreadRef.current ? "next" : "prev");
+      prevSpreadRef.current = spreadIndex;
+      const timer = setTimeout(() => setTurningLeaf(null), 420);
+      return () => clearTimeout(timer);
+    }
+  }, [spreadIndex, openProgress]);
+
+  function scrollToUnit(unitTarget: number, smooth = true) {
+    const track = trackRef.current;
+    if (!track) return;
+    const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
+    const trackTop = track.getBoundingClientRect().top + window.scrollY;
+    const targetY = trackTop + (unitTarget / totalUnits) * maxScroll;
+    window.scrollTo({
+      top: Math.max(0, targetY),
+      behavior: smooth ? "smooth" : "auto",
+    });
+  }
+
+  function jumpToSpread(idx: number) {
+    const clamped = Math.min(totalSpreads - 1, Math.max(0, idx));
+    scrollToUnit(openUnits + clamped + 0.35, true);
+  }
+
+  function jumpToAct(actId: HistoryActId) {
+    const idx = spreads.findIndex(
+      (sp) => sp.kind === "step" && sp.act.id === actId
+    );
+    if (idx >= 0) jumpToSpread(idx);
+  }
+
+  // Ouverture directe sur le bon chapitre via #mathematiques, #constantine, #sadek-hamani, #lycee
+  useEffect(() => {
+    const rawHash = window.location.hash.replace("#", "") as HistoryActId;
+    if (!rawHash) return;
+    const idx = spreads.findIndex(
+      (sp) => sp.kind === "step" && sp.act.id === rawHash
+    );
+    if (idx >= 0) {
+      setTimeout(() => {
+        scrollToUnit(openUnits + idx + 0.35, false);
+      }, 60);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const currentSpread = spreads[spreadIndex] ?? spreads[0];
+  const activeAct: HistoryAct | null =
+    currentSpread.kind === "step" ? currentSpread.act : null;
+
+  const actInkProgress =
+    currentSpread.kind === "step"
+      ? (currentSpread.stepIndexInAct + Math.max(0.25, spreadProgress)) /
+        currentSpread.actStepsCount
+      : spreadProgress;
+
+  const stageBgGradient = activeAct
+    ? activeAct.stageBg
+    : "from-[#0B192C] via-[#132C4A] to-[#0F4C4A]";
 
   const headingFontStyle = {
     fontFamily: isRtl
@@ -746,146 +548,662 @@ export default function HistoryExperience() {
       : "var(--font-serif-fr), Georgia, serif",
   };
 
+  const bodyFontStyle = {
+    fontFamily: isRtl
+      ? "var(--font-sans-ar), system-ui, sans-serif"
+      : "var(--font-sans-fr), system-ui, sans-serif",
+  };
+
+  // Géométrie 3D du livre :
+  // En AR (RTL), la reliure est à DROITE -> le livre fermé se décale de +25% puis pivote vers la droite (+180°).
+  // En FR/EN (LTR), la reliure est à GAUCHE -> le livre fermé se décale de -25% puis pivote vers la gauche (-180°).
+  const coverAngle = isRtl ? openProgress * 180 : -openProgress * 180;
+  const closedCenterShift = isRtl
+    ? (1 - openProgress) * 25
+    : -(1 - openProgress) * 25;
+  const isBookOpen = openProgress > 0.55;
+
+  // Texte localisé pour le spread courant
+  const stepTexts =
+    currentSpread.kind === "step"
+      ? {
+          tag:
+            locale === "ar"
+              ? currentSpread.act.tagAr
+              : locale === "en"
+              ? currentSpread.act.tagEn
+              : currentSpread.act.tagFr,
+          era:
+            locale === "ar"
+              ? currentSpread.step.eraAr
+              : locale === "en"
+              ? currentSpread.step.eraEn
+              : currentSpread.step.eraFr,
+          title:
+            locale === "ar"
+              ? currentSpread.step.titleAr
+              : locale === "en"
+              ? currentSpread.step.titleEn
+              : currentSpread.step.titleFr,
+          body:
+            locale === "ar"
+              ? currentSpread.step.bodyAr
+              : locale === "en"
+              ? currentSpread.step.bodyEn
+              : currentSpread.step.bodyFr,
+          caption:
+            locale === "ar"
+              ? currentSpread.step.captionAr
+              : locale === "en"
+              ? currentSpread.step.captionEn
+              : currentSpread.step.captionFr,
+          marginalia:
+            locale === "ar"
+              ? currentSpread.step.marginaliaAr
+              : locale === "en"
+              ? currentSpread.step.marginaliaEn
+              : currentSpread.step.marginaliaFr,
+        }
+      : null;
+
+  /* Contenu de la page Illustration (Planche gravée) */
+  const renderIllustrationPage = () => {
+    if (currentSpread.kind === "finale") {
+      return (
+        <div className="flex h-full flex-col justify-between bg-[#F6EFE0] p-5 text-[#0B192C] sm:p-7">
+          <div className="overflow-hidden rounded-2xl bg-[#0B192C] px-3 pt-2.5">
+            <AhmedBeyArchCrown stroke="#F3D689" accent="#14B8A6" className="h-10 w-full" />
+          </div>
+          <div className="my-2 flex-1">
+            <FinaleQuillPlate progress={spreadProgress} />
+          </div>
+          <div className="flex items-center justify-between border-t border-[#C49A45]/30 pt-3 font-mono text-[11px] text-[#9A742B]">
+            <span>{ui.finaleNote}</span>
+            <span>
+              {ui.pageLabel} {String(currentSpread.pageNumber).padStart(2, "0")} /{" "}
+              {String(totalSpreads).padStart(2, "0")}
+            </span>
+          </div>
+        </div>
+      );
+    }
+
+    const act = currentSpread.act;
+    const isLightPlate = act.id === "lycee";
+
+    return (
+      <div
+        className={`flex h-full flex-col justify-between p-5 sm:p-7 ${act.plateBg} ${
+          isLightPlate ? "text-[#0B192C]" : "text-[#FAF7F0]"
+        }`}
+      >
+        <div className={isLightPlate ? "rounded-2xl bg-[#0B192C] px-3 pt-2" : ""}>
+          <AhmedBeyArchCrown
+            stroke="#F3D689"
+            accent={act.accent}
+            className="h-11 w-full"
+          />
+        </div>
+
+        <div className="my-2 min-h-[210px] flex-1">
+          <ActMotionStage
+            actId={act.id}
+            progress={actInkProgress}
+            activeStepIndex={currentSpread.stepIndexInAct}
+            isLight={isLightPlate}
+          />
+        </div>
+
+        <div
+          className={`border-t pt-3 ${
+            isLightPlate ? "border-[#0B192C]/15" : "border-[#C49A45]/25"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span
+              style={{ color: act.accent }}
+              className="truncate font-mono text-xs font-semibold"
+            >
+              {currentSpread.step.formulaOrQuote}
+            </span>
+            <span className="shrink-0 font-mono text-[10px] opacity-65">
+              {act.roman} · 0{currentSpread.stepIndexInAct + 1}/0{currentSpread.actStepsCount}
+            </span>
+          </div>
+          <p className="mt-1 text-[11px] opacity-75">{stepTexts?.caption}</p>
+        </div>
+      </div>
+    );
+  };
+
+  /* Contenu de la page Récit + Marginalia */
+  const renderStoryPage = () => {
+    if (currentSpread.kind === "finale") {
+      return (
+        <div className="relative flex h-full flex-col justify-between bg-[#FFFDF8] p-6 text-[#0B192C] sm:p-9">
+          <div className="space-y-4">
+            <span className="inline-block rounded-full border border-[#0F766E]/35 bg-[#0F766E]/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#0F766E]">
+              {ui.finaleTag}
+            </span>
+
+            <h2
+              style={headingFontStyle}
+              className={`text-2xl font-semibold text-[#0B192C] sm:text-3xl ${
+                isRtl ? "leading-[1.5]" : "leading-snug"
+              }`}
+            >
+              {ui.finaleTitle}
+              <span className="ml-1.5 inline-block h-6 w-0.5 animate-pulse bg-[#C49A45] align-middle" />
+            </h2>
+
+            <p
+              className={`text-sm text-[#3A475A] ${
+                isRtl ? "leading-[1.9]" : "leading-relaxed"
+              }`}
+            >
+              {ui.finaleBody}
+            </p>
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-3 border-t border-[#C49A45]/25 pt-5">
+            <Link
+              href="/"
+              className="rounded-xl border border-[#0B192C]/20 bg-[#FAF7F0] px-4 py-2.5 text-xs font-semibold text-[#0B192C] transition-colors hover:border-[#C49A45]"
+            >
+              {ui.ctaHome}
+            </Link>
+            <Link
+              href="/login"
+              className="btn-prestige-shimmer rounded-xl bg-gradient-to-r from-[#0B192C] to-[#0F766E] px-4 py-2.5 text-xs font-semibold text-[#FAF7F0] shadow-md"
+            >
+              {ui.ctaPortal}
+            </Link>
+          </div>
+        </div>
+      );
+    }
+
+    const act = currentSpread.act;
+
+    return (
+      <div
+        className={`relative flex h-full flex-col justify-between p-6 sm:p-9 ${act.pageBg}`}
+      >
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <span
+              style={{
+                color: act.isLightPaper ? act.accent : act.accent,
+                borderColor: `${act.accent}55`,
+              }}
+              className="rounded-full border px-3 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em]"
+            >
+              {stepTexts?.tag}
+            </span>
+            <span className="font-mono text-[11px] opacity-55">
+              {ui.pageLabel} {String(currentSpread.pageNumber).padStart(2, "0")} /{" "}
+              {String(totalSpreads).padStart(2, "0")}
+            </span>
+          </div>
+
+          <p
+            style={{ color: act.isLightPaper ? "#9A742B" : act.secondaryAccent }}
+            className="mt-4 font-mono text-[11px] font-semibold uppercase tracking-[0.14em]"
+          >
+            {stepTexts?.era}
+          </p>
+
+          <h2
+            style={headingFontStyle}
+            className={`mt-2.5 text-2xl font-semibold sm:text-3xl ${
+              isRtl ? "leading-[1.5]" : "leading-snug"
+            }`}
+          >
+            {stepTexts?.title}
+          </h2>
+
+          <p
+            className={`mt-4 text-sm ${
+              act.isLightPaper ? "text-[#3A475A]" : "text-[#FAF7F0]/82"
+            } ${isRtl ? "leading-[1.95]" : "leading-relaxed"}`}
+          >
+            {stepTexts?.body}
+          </p>
+        </div>
+
+        {/* Annotation manuscrite en marge (Marginalia) */}
+        <div className="mt-5">
+          <div
+            className={`relative rounded-xl border-dashed border px-4 py-3 ${
+              act.isLightPaper
+                ? "border-[#C49A45]/60 bg-[#FAF6EC]/90 text-[#6E4F16]"
+                : "border-[#F3D689]/35 bg-[#07111F]/55 text-[#F3D689]"
+            }`}
+          >
+            <p className="font-mono text-[9px] uppercase tracking-[0.18em] opacity-70">
+              ✦ {ui.marginaliaLabel}
+            </p>
+            <p
+              style={headingFontStyle}
+              className={`mt-1 text-sm italic ${
+                isRtl ? "leading-relaxed" : "-rotate-[0.6deg]"
+              }`}
+            >
+              {stepTexts?.marginalia}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  /* Couverture extérieure du livre fermé (identique Desktop & Mobile) */
+  const renderFrontCoverFace = () => (
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#C49A45]/75 bg-gradient-to-br from-[#081526] via-[#0D213B] to-[#0A2D33] p-6 text-center text-[#FAF7F0] shadow-[inset_0_0_40px_rgba(0,0,0,0.65)] sm:p-8">
+      <KhatamPatternOverlay
+        color="#C49A45"
+        accentColor="#14B8A6"
+        opacity={0.11}
+        animated={false}
+        patternId="khatam-book-cover"
+      />
+      {/* Cadre doré gravé */}
+      <div className="pointer-events-none absolute inset-3 rounded-xl border border-[#C49A45]/45" />
+
+      <div className="relative z-10 pt-2">
+        <AhmedBeyArchCrown stroke="#F3D689" accent="#14B8A6" className="h-14 w-full" />
+        <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#5EEAD4]">
+          {ui.coverEyebrow}
+        </p>
+      </div>
+
+      <div className="relative z-10 flex flex-col items-center">
+        <div className="rounded-2xl border border-[#C49A45]/60 bg-[#071220] p-3 shadow-lg">
+          <LyceeEmblem className="h-12 w-12" />
+        </div>
+        <h1
+          style={headingFontStyle}
+          className={`mt-5 text-2xl font-semibold text-[#F3D689] sm:text-3xl ${
+            isRtl ? "leading-[1.55]" : "leading-snug"
+          }`}
+        >
+          {ui.coverTitle}
+        </h1>
+        <p className="mt-2 text-xs text-[#FAF7F0]/75">{ui.coverSubtitle}</p>
+      </div>
+
+      <div className="relative z-10 flex flex-col items-center gap-3 pb-1">
+        <button
+          type="button"
+          onClick={() => jumpToSpread(0)}
+          className="btn-prestige-shimmer rounded-xl bg-gradient-to-r from-[#C49A45] to-[#E3BE6D] px-5 py-2 text-xs font-semibold text-[#0B192C] shadow-md"
+        >
+          {ui.openBookBtn}
+        </button>
+        <p className="font-mono text-[10px] text-[#5EEAD4]/85">{ui.coverPrompt}</p>
+      </div>
+    </div>
+  );
+
   return (
     <div
       dir={isRtl ? "rtl" : "ltr"}
-      style={{
-        fontFamily: isRtl
-          ? "var(--font-sans-ar), system-ui, sans-serif"
-          : "var(--font-sans-fr), system-ui, sans-serif",
-      }}
+      style={bodyFontStyle}
       className="min-h-screen bg-[#071324] text-[#FAF7F0]"
     >
-      {/* Barre de progression globale */}
-      <div className="fixed left-0 top-0 z-[70] h-[3px] w-full bg-transparent">
+      {/* Barre de progression globale en haut */}
+      <div className="fixed left-0 top-0 z-[90] h-[3px] w-full bg-transparent">
         <div
           style={{ width: `${globalProgress}%` }}
-          className="h-full bg-gradient-to-r from-[#38BDF8] via-[#2DD4BF] via-60% to-[#F3D689] transition-[width] duration-150"
+          className="h-full bg-gradient-to-r from-[#38BDF8] via-[#2DD4BF] to-[#F3D689] transition-[width] duration-150"
         />
       </div>
 
-      {/* Navigation sticky avec sélecteur des 4 Actes */}
-      <header className="sticky top-0 z-50 border-b border-[#C49A45]/25 bg-[#081424]/92 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3">
-          <Link href="/" className="flex items-center gap-2.5 text-xs font-semibold text-[#E8C87D] hover:text-white">
+      {/* En-tête opaque toujours parfaitement lisible */}
+      <header className="sticky top-0 z-[70] border-b border-[#C49A45]/35 bg-[#0B192C]/95 text-[#FAF7F0] shadow-[0_10px_30px_-8px_rgba(4,12,24,0.6)] backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 text-xs font-semibold text-[#E8C87D] transition-colors hover:text-white"
+          >
             <LyceeEmblem className="h-8 w-8 shrink-0" />
-            <span>{isRtl ? "← العودة إلى الرئيسية" : "← Accueil du Lycée"}</span>
+            <span>
+              {isRtl ? "→" : "←"} {ui.backHome}
+            </span>
           </Link>
 
-          {/* Pilules des 4 Actes */}
-          <nav className="flex flex-wrap items-center gap-1.5">
+          {/* Raccourcis des 4 actes dans la barre */}
+          <nav className="hidden items-center gap-1.5 md:flex">
             {HISTORY_ACTS.map((act) => {
-              const active = activeActId === act.id;
+              const active = isBookOpen && activeAct?.id === act.id;
               return (
-                <a
+                <button
                   key={act.id}
-                  href={`#${act.id}`}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
+                  type="button"
+                  onClick={() => jumpToAct(act.id)}
+                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${
                     active
                       ? "bg-[#C49A45] text-[#0B192C] shadow-sm"
-                      : "text-[#FAF7F0]/70 hover:bg-[#132944] hover:text-[#FAF7F0]"
+                      : "text-[#FAF7F0]/80 hover:bg-[#142B47] hover:text-white"
                   }`}
                 >
                   {act.roman}.{" "}
-                  <span className="hidden sm:inline">
-                    {isRtl ? act.titleAr : act.titleFr.split(" ")[0]}
-                  </span>
-                </a>
+                  {locale === "ar"
+                    ? act.shortAr
+                    : locale === "en"
+                    ? act.shortEn
+                    : act.shortFr}
+                </button>
               );
             })}
           </nav>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setLocale(locale === "fr" ? "ar" : "fr")}
-              className="rounded-lg border border-[#14B8A6]/45 bg-[#0F766E]/20 px-3 py-1.5 text-xs font-medium text-[#5EEAD4]"
+            {/* Sélecteur trilingue ع | FR | EN */}
+            <div
+              dir="ltr"
+              className="flex overflow-hidden rounded-lg border border-[#14B8A6]/45 bg-[#081526]"
             >
-              {locale === "fr" ? "العربية" : "FR"}
-            </button>
+              {(
+                [
+                  { id: "ar", label: "ع" },
+                  { id: "fr", label: "FR" },
+                  { id: "en", label: "EN" },
+                ] as const
+              ).map((lang) => (
+                <button
+                  key={lang.id}
+                  type="button"
+                  onClick={() => setLocale(lang.id)}
+                  className={`px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                    locale === lang.id
+                      ? "bg-[#0F766E] text-white"
+                      : "text-[#5EEAD4]/80 hover:bg-[#132B47] hover:text-white"
+                  }`}
+                >
+                  {lang.label}
+                </button>
+              ))}
+            </div>
+
             <Link
               href="/login"
               className="rounded-lg bg-[#C49A45] px-3 py-1.5 text-xs font-semibold text-[#0B192C] hover:bg-[#E0B862]"
             >
-              {isRtl ? "فضاء الأعضاء" : "Espace Membre"}
+              {ui.memberPortal}
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Ouverture cinématographique */}
-      <section className="relative overflow-hidden border-b border-[#C49A45]/25 bg-gradient-to-b from-[#06101E] via-[#0B1D36] to-[#071324] px-6 py-24 text-center sm:py-32">
-        <KhatamPatternOverlay color="#C49A45" accentColor="#38BDF8" opacity={0.07} patternId="khatam-hist-hero" />
-        <FloatingMathField tone="dark" />
-
-        <div className="relative z-10 mx-auto max-w-3xl">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[#5EEAD4]">
-            {isRtl ? "رحلة تفاعلية عبر التمرير · 4 فصول" : "Expérience Scrollytelling · 4 Actes"}
-          </p>
-          <h1
-            style={headingFontStyle}
-            className="mt-5 text-4xl font-semibold leading-[1.1] tracking-tight text-[#FAF7F0] sm:text-6xl"
-          >
-            {isRtl
-              ? "من الكونية الرياضية إلى صرح الصادق حماني"
-              : "De l’universel mathématique au Lycée Sadek Hamani."}
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-sm leading-relaxed text-[#FAF7F0]/75 sm:text-base">
-            {isRtl
-              ? "مرّر الصفحة ببطء لترى الرسومات الهندسية، جسور قسنطينة ومسيرة الصادق حماني تتشكل أمام عينيك."
-              : "Faites défiler lentement la page : au fil de votre lecture, les tracés géométriques, les ponts de Constantine, la mémoire de Sadek Hamani et la naissance du lycée prennent vie."}
-          </p>
-
-          <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <a
-              href="#mathematiques"
-              className="btn-prestige-shimmer rounded-xl bg-gradient-to-r from-[#C49A45] to-[#E2BC6B] px-6 py-3 text-sm font-semibold text-[#0B192C] shadow-lg"
-            >
-              {isRtl ? "ابدأ الرحلة من الفصل الأول ↓" : "Commencer l’Acte I ↓"}
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* Les 4 Actes enchaînés */}
-      <main>
-        {HISTORY_ACTS.map((act, idx) => (
-          <ScrollyActSection
-            key={act.id}
-            act={act}
-            nextAct={HISTORY_ACTS[idx + 1]}
-            locale={locale}
+      {/* PISTE DE SCROLL DU LIVRE 3D */}
+      <div
+        ref={trackRef}
+        style={{ height: `${Math.round((totalUnits + 1) * 100)}vh` }}
+        className="relative"
+      >
+        {/* Scène fixe (Sticky Viewport) */}
+        <div
+          className={`sticky top-16 flex h-[calc(100vh-4rem)] w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br px-4 py-4 transition-colors duration-700 sm:px-6 ${stageBgGradient}`}
+        >
+          <KhatamPatternOverlay
+            color="#C49A45"
+            accentColor={activeAct?.accent || "#14B8A6"}
+            opacity={0.06}
+            patternId="khatam-book-stage"
           />
-        ))}
-      </main>
+          <FloatingMathField tone="dark" />
 
-      {/* Final : Passerelle vers la vitrine et le portail membre */}
-      <footer className="border-t border-[#C49A45]/35 bg-[#0B192C] px-6 py-16 text-center text-[#FAF7F0]">
-        <div className="mx-auto max-w-2xl">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#5EEAD4]">
-            {isRtl ? "القصة مستمرة" : "La suite s’écrit aujourd’hui"}
-          </p>
-          <h2 style={headingFontStyle} className="mt-3 text-3xl font-semibold text-[#F3D689]">
-            {isRtl
-              ? "اكتشف بوابة الثانوية الجهوية للرياضيات"
-              : "Rejoignez la vie quotidienne du lycée"}
-          </h2>
-          <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-            <Link
-              href="/"
-              className="rounded-xl border border-[#C49A45]/45 px-5 py-2.5 text-xs font-semibold text-[#FAF7F0] hover:border-[#F3D689]"
+          {/* ==================== VERSION DESKTOP : VRAI LIVRE 3D OUVRANT ==================== */}
+          <div
+            className="relative z-10 hidden w-full max-w-5xl lg:block"
+            style={{ perspective: "2200px" }}
+          >
+            {/* Conteneur centré qui glisse en douceur de la position fermée vers la double-page */}
+            <div
+              className="relative mx-auto h-[540px] w-full max-w-[960px] transition-transform duration-150 ease-out"
+              style={{
+                transform: `translateX(${closedCenterShift}%)`,
+                transformStyle: "preserve-3d",
+              }}
             >
-              {isRtl ? "العودة إلى الواجهة الرئيسية" : "Retourner à l’accueil"}
-            </Link>
-            <Link
-              href="/login"
-              className="btn-prestige-shimmer rounded-xl bg-[#C49A45] px-5 py-2.5 text-xs font-semibold text-[#0B192C] hover:bg-[#E0B862]"
+              {/* Signets dorés dépassant sur la tranche extérieure */}
+              <div
+                className={`absolute top-12 z-0 flex flex-col gap-2.5 transition-opacity duration-500 ${
+                  isBookOpen ? "opacity-100" : "pointer-events-none opacity-0"
+                } ${isRtl ? "-left-24" : "-right-24"}`}
+              >
+                {HISTORY_ACTS.map((act) => {
+                  const isActCurrent = activeAct?.id === act.id;
+                  return (
+                    <button
+                      key={act.id}
+                      type="button"
+                      onClick={() => jumpToAct(act.id)}
+                      className={`flex w-28 items-center gap-2 border border-[#C49A45]/60 px-3 py-2 text-[11px] font-semibold shadow-lg transition-all ${
+                        isRtl ? "rounded-l-xl text-right" : "rounded-r-xl text-left"
+                      } ${
+                        isActCurrent
+                          ? "bg-[#C49A45] text-[#0B192C] scale-105"
+                          : "bg-[#0B192C]/95 text-[#E8C87D] hover:bg-[#142C4A]"
+                      }`}
+                    >
+                      <span className="font-serif font-bold">{act.roman}.</span>
+                      <span className="truncate">
+                        {locale === "ar"
+                          ? act.shortAr
+                          : locale === "en"
+                          ? act.shortEn
+                          : act.shortFr}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Reliure / Dos de l'ouvrage */}
+              <div
+                className="relative grid h-full w-full grid-cols-2 rounded-2xl border border-[#C49A45]/55 bg-[#091525] p-2 shadow-[0_35px_90px_-15px_rgba(0,0,0,0.88)]"
+                style={{ transformStyle: "preserve-3d" }}
+              >
+                {/* Tranche des pages (effet épaisseur papier) */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-3 left-0.5 w-1.5 rounded-l-lg bg-gradient-to-r from-[#C49A45]/40 via-[#FAF7F0]/30 to-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-3 right-0.5 w-1.5 rounded-r-lg bg-gradient-to-l from-[#C49A45]/40 via-[#FAF7F0]/30 to-transparent"
+                />
+
+                {/* MOITIÉ 1 (droite en RTL = 1re en flux RTL, gauche en LTR) */}
+                <div
+                  className={`relative h-full overflow-hidden border-[#C49A45]/25 transition-opacity duration-300 ${
+                    isRtl ? "rounded-r-xl border-l" : "rounded-l-xl border-r"
+                  } ${openProgress > 0.35 ? "opacity-100" : "opacity-0"}`}
+                >
+                  {renderIllustrationPage()}
+                  {/* Ombre douce dans la pliure centrale */}
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-y-0 w-10 ${
+                      isRtl
+                        ? "left-0 bg-gradient-to-r from-black/35 to-transparent"
+                        : "right-0 bg-gradient-to-l from-black/35 to-transparent"
+                    }`}
+                  />
+                </div>
+
+                {/* MOITIÉ 2 (gauche en RTL, droite en LTR) */}
+                <div
+                  className={`relative h-full overflow-hidden ${
+                    isRtl ? "rounded-l-xl" : "rounded-r-xl"
+                  }`}
+                >
+                  {renderStoryPage()}
+                  {/* Ombre douce dans la pliure centrale */}
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-y-0 w-10 ${
+                      isRtl
+                        ? "right-0 bg-gradient-to-l from-black/35 to-transparent"
+                        : "left-0 bg-gradient-to-r from-black/35 to-transparent"
+                    }`}
+                  />
+                </div>
+
+                {/* Feuillet subtil qui tourne lors d'un changement de page */}
+                {turningLeaf && isBookOpen && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-2 z-20 w-1/2 rounded-xl bg-gradient-to-r from-[#F3D689]/25 via-[#FAF7F0]/30 to-transparent backdrop-blur-[1px] transition-all duration-300"
+                    style={{
+                      left: turningLeaf === "next" ? (isRtl ? "0%" : "50%") : isRtl ? "50%" : "0%",
+                      transformOrigin: isRtl ? "right center" : "left center",
+                      transform: `rotateY(${
+                        turningLeaf === "next" ? (isRtl ? 45 : -45) : isRtl ? -45 : 45
+                      }deg)`,
+                    }}
+                  />
+                )}
+
+                {/* COUVERTURE AVANT 3D QUI S'OUVRE AU SCROLL */}
+                <div
+                  className="absolute inset-y-1 z-30 w-1/2"
+                  style={{
+                    left: isRtl ? "0%" : "50%",
+                    transformOrigin: isRtl ? "right center" : "left center",
+                    transform: `rotateY(${coverAngle}deg)`,
+                    transformStyle: "preserve-3d",
+                    pointerEvents: openProgress < 0.4 ? "auto" : "none",
+                  }}
+                >
+                  {/* Face extérieure de la couverture */}
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      backfaceVisibility: "hidden",
+                      WebkitBackfaceVisibility: "hidden",
+                    }}
+                  >
+                    {renderFrontCoverFace()}
+                  </div>
+
+                  {/* Face intérieure (page de garde zellige quand ouverte) */}
+                  <div
+                    className="absolute inset-0 overflow-hidden rounded-2xl border border-[#C49A45]/40 bg-[#081526]"
+                    style={{
+                      transform: "rotateY(180deg)",
+                      backfaceVisibility: "hidden",
+                      WebkitBackfaceVisibility: "hidden",
+                      opacity: openProgress > 0.92 ? 0 : 1,
+                    }}
+                  >
+                    <KhatamPatternOverlay
+                      color="#C49A45"
+                      accentColor="#14B8A6"
+                      opacity={0.14}
+                      animated={false}
+                      patternId="khatam-endpaper"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ==================== VERSION MOBILE / TABLETTE : FOLIO OUVRANT ==================== */}
+          <div className="relative z-10 w-full max-w-md lg:hidden" style={{ perspective: "1400px" }}>
+            {!isBookOpen ? (
+              <div
+                className="h-[520px] w-full transition-transform duration-150"
+                style={{
+                  transformOrigin: isRtl ? "right center" : "left center",
+                  transform: `rotateY(${coverAngle * 0.45}deg)`,
+                }}
+              >
+                {renderFrontCoverFace()}
+              </div>
+            ) : (
+              <div className="flex max-h-[76vh] flex-col overflow-hidden rounded-2xl border border-[#C49A45]/50 bg-[#091525] shadow-2xl">
+                {/* Onglets rapides mobile */}
+                <div className="flex gap-1 overflow-x-auto border-b border-[#C49A45]/25 bg-[#081424] p-2">
+                  {HISTORY_ACTS.map((act) => (
+                    <button
+                      key={act.id}
+                      type="button"
+                      onClick={() => jumpToAct(act.id)}
+                      className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold ${
+                        activeAct?.id === act.id
+                          ? "bg-[#C49A45] text-[#0B192C]"
+                          : "bg-[#122640] text-[#FAF7F0]/80"
+                      }`}
+                    >
+                      {act.roman}.{" "}
+                      {locale === "ar"
+                        ? act.shortAr
+                        : locale === "en"
+                        ? act.shortEn
+                        : act.shortFr}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Illustration compacte + texte défilable si besoin */}
+                <div className="overflow-y-auto">
+                  <div className="h-[225px]">{renderIllustrationPage()}</div>
+                  <div>{renderStoryPage()}</div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Barre de contrôle discrète sous l'ouvrage (Précédent / Points / Suivant) */}
+          <div className="relative z-20 mt-4 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() =>
+                spreadIndex === 0 && isBookOpen
+                  ? scrollToUnit(0, true)
+                  : jumpToSpread(spreadIndex - 1)
+              }
+              disabled={!isBookOpen}
+              className="rounded-xl border border-[#C49A45]/45 bg-[#0B192C]/90 px-3.5 py-2 text-xs font-semibold text-[#F3D689] shadow-md transition-colors hover:bg-[#132B47] disabled:opacity-35"
             >
-              {isRtl ? "دخول فضاء الأعضاء →" : "Accéder à l’Espace Membre →"}
-            </Link>
+              {isRtl ? "→" : "←"}{" "}
+              {spreadIndex === 0 && isBookOpen ? ui.closeBook : ui.prevPage}
+            </button>
+
+            <div className="flex items-center gap-1.5 rounded-full border border-[#C49A45]/30 bg-[#0B192C]/85 px-3 py-2">
+              {spreads.map((sp, i) => (
+                <button
+                  key={sp.pageNumber}
+                  type="button"
+                  aria-label={`${ui.pageLabel} ${sp.pageNumber}`}
+                  onClick={() => jumpToSpread(i)}
+                  className={`h-2 rounded-full transition-all ${
+                    isBookOpen && spreadIndex === i
+                      ? "w-6 bg-[#F3D689]"
+                      : "w-2 bg-[#FAF7F0]/30 hover:bg-[#5EEAD4]"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                !isBookOpen ? jumpToSpread(0) : jumpToSpread(spreadIndex + 1)
+              }
+              disabled={isBookOpen && spreadIndex >= totalSpreads - 1}
+              className="rounded-xl border border-[#5EEAD4]/45 bg-[#0F766E]/85 px-3.5 py-2 text-xs font-semibold text-white shadow-md transition-colors hover:bg-[#0F766E] disabled:opacity-35"
+            >
+              {!isBookOpen ? ui.openBookBtn : ui.nextPage} {isRtl ? "←" : "→"}
+            </button>
           </div>
         </div>
-      </footer>
+      </div>
+
       <FloatingVisitorAi locale={locale} />
     </div>
   );
