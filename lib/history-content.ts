@@ -566,4 +566,59 @@ export const HISTORY_ACTS: HistoryAct[] = [
         ],
         highlightsFr: [
           "Formule officielle : (Note Maths BEM × 2 + Moyenne BEM) / 3.",
-          "Rayonnement sur 22 wilayas de
+          "Rayonnement sur 22 wilayas de l’Est et du Sud-Est réunies à Constantine.",
+          "Vie associative dynamique : clubs Olympiades, Robotique, Astronomie, Échecs, Débat et Média.",
+        ],
+        highlightsEn: [
+          "Official admission formula: (BEM Math Score × 2 + BEM Average) / 3.",
+          "Regional catchment spanning 22 Eastern and South-Eastern wilayas.",
+          "Thriving club life: Olympiads, Robotics, Astronomy, Chess, Debate, and Science Media.",
+        ],
+        formulaOrQuote: "22 Wilayas · Est & Sud-Est Algérien",
+        captionAr: "التقاء المواهب الجهوية في قسنطينة",
+        captionFr: "Convergence des talents régionaux vers Constantine",
+        captionEn: "Regional talents converging on Constantine",
+        marginaliaAr: "المعدل الموزون = (الرياضيات × 2 + معدل BEM) ÷ 3",
+        marginaliaFr: "Formule BEM : (Maths × 2 + Moyenne BEM) / 3",
+        marginaliaEn: "BEM Formula: (Math × 2 + BEM Avg) / 3",
+      },
+      {
+        id: "lycee-3",
+        eraAr: "أولى التتويجات · وطموح بلا حدود",
+        eraFr: "Premiers Lauriers · Ambition d’Avenir",
+        eraEn: "Early Laurels · Looking Ahead",
+        titleAr: "المرتبة الأولى ما بين الثانويات… والبداية فقط",
+        titleFr: "1re place au concours inter-lycées — et la suite",
+        titleEn: "1st place in the Wilaya finals — just the beginning",
+        bodyAr:
+          "منذ عامها الأول، أكّدت الثانوية مكانتها بانتزاع تلاميذها المرتبة الأولى في نهائي مسابقة ما بين الثانويات بولاية قسنطينة. واليوم، تتجه أنظار الدفعات نحو الأولمبياد الوطنية والدولية للرياضيات، التميز في البكالوريا بجميع المواد، والالتحاق بكبرى المدارس العليا للذكاء الاصطناعي والرياضيات والهندسة.",
+        bodyFr:
+          "Dès sa première année, l’établissement confirme son élan en remportant la 1re place à la finale de wilaya du concours inter-lycées de Constantine. Porté par cette dynamique, le lycée prépare désormais ses promotions aux Olympiades nationales et internationales, au Baccalauréat d’excellence et aux grandes écoles nationales de mathématiques, d’ingénierie et d’IA.",
+        bodyEn:
+          "In its very first year, the school proved its promise by winning 1st place at the Constantine wilaya inter-high-school finals. Building on that momentum, its students now train for national and international Olympiads, Baccalaureate honors, and top schools of mathematics, engineering, and AI.",
+        highlightsAr: [
+          "★ المرتبة الأولى ولائياً في نهائي مسابقة ما بين الثانويات بقسنطينة.",
+          "تحضير منتظم للأولمبياد الوطنية والعالمية للرياضيات والمسابقات العلمية.",
+          "جسر مباشر نحو المدارس العليا للرياضيات، الذكاء الاصطناعي والهندسة.",
+        ],
+        highlightsFr: [
+          "★ 1re place à la finale de wilaya du concours inter-lycées de Constantine.",
+          "Préparation continue aux Olympiades nationales et internationales de mathématiques.",
+          "Tremplin vers les écoles supérieures de mathématiques, d’IA et d’ingénierie.",
+        ],
+        highlightsEn: [
+          "★ 1st place at the Constantine wilaya inter-high-school finals.",
+          "Ongoing preparation for national and international Mathematics Olympiads.",
+          "Springboard to elite schools of mathematics, artificial intelligence, and engineering.",
+        ],
+        formulaOrQuote: "★ N°1 Inter-Lycées · Promotion en marche",
+        captionAr: "مسار التميز يتسارع مع كل دفعة جديدة",
+        captionFr: "La frise vivante des premières victoires",
+        captionEn: "Living timeline of the school’s first victories",
+        marginaliaAr: "اقلب الصفحة الأخيرة لاكتشاف الفصل الخامس…",
+        marginaliaFr: "Tournez la dernière page pour le Chapitre V…",
+        marginaliaEn: "Turn to the final folio for Chapter V…",
+      },
+    ],
+  },
+];
