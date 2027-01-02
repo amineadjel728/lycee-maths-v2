@@ -5,8 +5,10 @@ export type Locale = "ar" | "fr" | "en";
  * Exemple : "https://www.facebook.com/LyceeMathsConstantine"
  * Dès qu'elle est renseignée, le fil officiel des publications s'affiche en direct sur le site.
  */
-export const https://www.facebook.com/profile.php?id=61566256792577 =
-  process.env.NEXT_PUBLIC_FACEBOOK_PAGE_URL?.trim() || "";
+export const FACEBOOK_PAGE_URL =
+  process.env.NEXT_PUBLIC_FACEBOOK_PAGE_URL?.trim() ||
+  "https://www.facebook.com/profile.php?id=61566256792577";
+
 
 export type ClubItem = {
   id: string;
