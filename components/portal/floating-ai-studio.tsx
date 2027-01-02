@@ -3,10 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { UserProfile } from "@/components/portal/student-parent-views";
-import {
-  LYCEE_SUBJECTS,
-  POLYVALENT_DIFFICULTIES,
-} from "@/lib/subjects";
+import { LYCEE_SUBJECTS, POLYVALENT_DIFFICULTIES } from "@/lib/subjects";
+import type { Locale } from "@/lib/site-config";
 
 export type AiMode = "socratic" | "sheet" | "quiz" | "method";
 
@@ -26,47 +24,57 @@ type SavedSession = {
 
 const MODES: Array<{
   id: AiMode;
-  labelFr: string;
   labelAr: string;
-  placeholderFr: string;
+  labelFr: string;
+  labelEn: string;
   placeholderAr: string;
+  placeholderFr: string;
+  placeholderEn: string;
 }> = [
   {
     id: "socratic",
-    labelFr: "Coach",
     labelAr: "مدرب",
-    placeholderFr: "Explique ton blocage ou ta première tentative...",
+    labelFr: "Coach",
+    labelEn: "Coach",
     placeholderAr: "اشرح النقطة التي توقفت عندها أو محاولتك...",
+    placeholderFr: "Explique ton blocage ou ta première tentative...",
+    placeholderEn: "Explain where you are stuck or share your first attempt...",
   },
   {
     id: "sheet",
-    labelFr: "Fiche révision",
     labelAr: "ملخص مراجعة",
-    placeholderFr: "Chapitre ou thème de la fiche (ex. Les suites, La Guerre d'Algérie, La conscience...)",
+    labelFr: "Fiche révision",
+    labelEn: "Study Sheet",
     placeholderAr: "عنوان الدرس المطلوب تلخيصه...",
+    placeholderFr: "Chapitre de la fiche (ex. Arithmétique dans Z, Dipôle RC...)",
+    placeholderEn: "Chapter to summarize (e.g. Complex Numbers, RLC...)",
   },
   {
     id: "quiz",
-    labelFr: "Mini-Quiz",
     labelAr: "اختبار سريع",
-    placeholderFr: "Sur quel chapitre veux-tu un quiz de 3 questions ?",
+    labelFr: "Mini-Quiz",
+    labelEn: "Mini-Quiz",
     placeholderAr: "حول أي محور تريد اختباراً من 3 أسئلة؟",
+    placeholderFr: "Sur quel chapitre veux-tu un quiz Bac de 3 questions ?",
+    placeholderEn: "Which chapter do you want a 3-question Bac quiz on?",
   },
   {
     id: "method",
-    labelFr: "Plan & Méthode",
     labelAr: "منهجية وخطة",
-    placeholderFr: "Ex. Plan de révision 5 jours avant les compos, ou méthode de dissertation...",
+    labelFr: "Plan & Méthode",
+    labelEn: "Method & Plan",
     placeholderAr: "مثال: خطة مراجعة قبل الاختبارات أو منهجية المقال...",
+    placeholderFr: "Ex. Plan de révision ou méthode de dissertation...",
+    placeholderEn: "E.g. 5-day revision schedule or exam writing method...",
   },
 ];
 
 export default function FloatingAiStudio({
   profile,
-  locale,
+  locale = "ar",
 }: {
   profile: UserProfile;
-  locale: "fr" | "ar";
+  locale?: Locale;
 }) {
   const isRtl = locale === "ar";
   const [open, setOpen] = useState(false);
@@ -88,25 +96,149 @@ export default function FloatingAiStudio({
 
   const activeModeMeta = MODES.find((m) => m.id === mode) ?? MODES[0];
 
-  // Écoute les clics directs depuis les cartes "Toutes les matières" du tableau de bord
+  async function sendPrompt(
+    overrideText?: string,
+    opts?: { mode?: AiMode; subjectId?: string }
+  ) {
+    const text = (overrideText ?? input).trim();
+    if (!text || streaming) return;
+
+    const effectiveMode = opts?.mode ?? mode;
+    const effectiveSubj =
+      LYCEE_SUBJECTS.find((s) => s.id === (opts?.subjectId ?? subjectId)) ??
+      selectedSubject;
+
+    const subjectLabel = isRtl ? effectiveSubj.nameAr : effectiveSubj.nameFr;
+    const historyToSend = messages.map((m) => ({
+      role: m.role,
+      content: m.content,
+    }));
+
+    setError(null);
+    setStreaming(true);
+    setInput("");
+    setMessages((prev) => [
+      ...prev,
+      { role: "user", content: text, mode: effectiveMode, subject: subjectLabel },
+      { role: "assistant", content: "", mode: effectiveMode, subject: subjectLabel },
+    ]);
+
+    try {
+      const res = await fetch("/api/ai/coach", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: text,
+          mode: effectiveMode,
+          subjectName: `${effectiveSubj.nameFr} (${effectiveSubj.nameAr})`,
+          level,
+          sessionId,
+          errorCategory: difficulty,
+          history: historyToSend,
+          locale,
+        }),
+      });
+
+      if (!res.ok || !res.body) {
+        const errJson = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        setError(errJson.error || "Impossible de joindre le Studio IA.");
+        setMessages((prev) => prev.slice(0, -1));
+        setInput(text);
+        return;
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line.startsWith("data:")) continue;
+          const payload = line.slice(5).trim();
+          if (!payload) continue;
+
+          try {
+            const evt = JSON.parse(payload) as {
+              type?: string;
+              text?: string;
+              sessionId?: string | null;
+              error?: string;
+            };
+
+            if (evt.type === "delta" && evt.text) {
+              setMessages((prev) => {
+                const copy = [...prev];
+                const last = copy[copy.length - 1];
+                if (last && last.role === "assistant") {
+                  copy[copy.length - 1] = {
+                    ...last,
+                    content: last.content + evt.text,
+                  };
+                }
+                return copy;
+              });
+            } else if (evt.type === "done" && evt.sessionId) {
+              setSessionId(evt.sessionId);
+            } else if (evt.type === "error" && evt.error) {
+              setError(evt.error);
+            }
+          } catch {
+            // Ignore fragment
+          }
+        }
+      }
+    } catch {
+      setError("Erreur réseau lors de la réponse IA.");
+      setMessages((prev) => prev.slice(0, -1));
+      setInput(text);
+    } finally {
+      setStreaming(false);
+    }
+  }
+
+  const sendPromptRef = useRef(sendPrompt);
+  sendPromptRef.current = sendPrompt;
+
+  // Écoute les clics directs depuis les unités MEN du Cockpit Élève (avec auto-envoi instantané)
   useEffect(() => {
     const handler = (event: Event) => {
       const custom = event as CustomEvent<{
         mode?: AiMode;
         subjectId?: string;
         prompt?: string;
+        autoSend?: boolean;
       }>;
-      if (custom.detail?.mode) setMode(custom.detail.mode);
-      if (custom.detail?.subjectId) setSubjectId(custom.detail.subjectId);
-      if (custom.detail?.prompt) setInput(custom.detail.prompt);
+      const nextMode = custom.detail?.mode;
+      const nextSubject = custom.detail?.subjectId;
+      const nextPrompt = custom.detail?.prompt;
+
+      if (nextMode) setMode(nextMode);
+      if (nextSubject) setSubjectId(nextSubject);
       setOpen(true);
+
+      if (nextPrompt && custom.detail?.autoSend) {
+        sendPromptRef.current(nextPrompt, {
+          mode: nextMode,
+          subjectId: nextSubject,
+        });
+      } else if (nextPrompt) {
+        setInput(nextPrompt);
+      }
     };
 
     window.addEventListener("open-ai-studio", handler);
     return () => window.removeEventListener("open-ai-studio", handler);
   }, []);
 
-  // Historique privé élève
   useEffect(() => {
     if (profile.role !== "student") return;
     let active = true;
@@ -190,133 +322,15 @@ export default function FloatingAiStudio({
     win.document.close();
   }
 
-  async function sendPrompt(overrideText?: string) {
-    const text = (overrideText ?? input).trim();
-    if (!text || streaming) return;
-
-    const subjectLabel = isRtl ? selectedSubject.nameAr : selectedSubject.nameFr;
-    const historyToSend = messages.map((m) => ({
-      role: m.role,
-      content: m.content,
-    }));
-
-    setError(null);
-    setStreaming(true);
-    setInput("");
-    setMessages((prev) => [
-      ...prev,
-      { role: "user", content: text, mode, subject: subjectLabel },
-      { role: "assistant", content: "", mode, subject: subjectLabel },
-    ]);
-
-    try {
-      const res = await fetch("/api/ai/coach", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: text,
-          mode,
-          subjectName: `${selectedSubject.nameFr} (${selectedSubject.nameAr})`,
-          level,
-          sessionId,
-          errorCategory: difficulty,
-          history: historyToSend,
-          locale,
-        }),
-      });
-
-      if (!res.ok || !res.body) {
-        const errJson = (await res.json().catch(() => ({}))) as {
-          error?: string;
-        };
-        setError(errJson.error || "Impossible de joindre le Studio IA.");
-        setMessages((prev) => prev.slice(0, -1));
-        setInput(text);
-        return;
-      }
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
-
-        for (const rawLine of lines) {
-          const line = rawLine.trim();
-          if (!line.startsWith("data:")) continue;
-          const payload = line.slice(5).trim();
-          if (!payload) continue;
-
-          try {
-            const evt = JSON.parse(payload) as {
-              type?: string;
-              text?: string;
-              sessionId?: string | null;
-              error?: string;
-            };
-
-            if (evt.type === "delta" && evt.text) {
-              setMessages((prev) => {
-                const copy = [...prev];
-                const last = copy[copy.length - 1];
-                if (last && last.role === "assistant") {
-                  copy[copy.length - 1] = {
-                    ...last,
-                    content: last.content + evt.text,
-                  };
-                }
-                return copy;
-              });
-            } else if (evt.type === "done" && evt.sessionId) {
-              setSessionId(evt.sessionId);
-            } else if (evt.type === "error" && evt.error) {
-              setError(evt.error);
-            }
-          } catch {
-            // Ignore fragment
-          }
-        }
-      }
-    } catch {
-      setError("Erreur réseau lors de la réponse IA.");
-      setMessages((prev) => prev.slice(0, -1));
-      setInput(text);
-    } finally {
-      setStreaming(false);
-    }
-  }
-
-  const quickActions =
-    mode === "sheet"
-      ? isRtl
-        ? [
-            `أنشئ لي ملخص مراجعة شامل في ${selectedSubject.nameAr} لمستوى ${level}`,
-            `أهم القواعد والأخطاء الشائعة في ${selectedSubject.nameAr}`,
-          ]
-        : [
-            `Crée une fiche de révision complète sur un chapitre clé de ${selectedSubject.nameFr} (${level})`,
-            `Résume les erreurs les plus fréquentes au Bac en ${selectedSubject.nameFr}`,
-          ]
-      : mode === "quiz"
-      ? isRtl
-        ? [`اطرح عليّ 3 أسئلة متدرجة في ${selectedSubject.nameAr} (${level})`]
-        : [`Lance un mini-quiz de 3 questions progressives en ${selectedSubject.nameFr} (${level})`]
-      : mode === "method"
-      ? isRtl
-        ? [`أعطني منهجية الإجابة النموذجية في ${selectedSubject.nameAr}`]
-        : [`Donne-moi la méthodologie d'examen idéale en ${selectedSubject.nameFr} (${level})`]
-      : isRtl
-      ? [`أحتاج مساعدة خطوة بخطوة في تمرين ${selectedSubject.nameAr}`]
-      : [`Aide-moi étape par étape sur un exercice de ${selectedSubject.nameFr} sans me donner la réponse`];
+  const placeholderText =
+    locale === "ar"
+      ? activeModeMeta.placeholderAr
+      : locale === "en"
+      ? activeModeMeta.placeholderEn
+      : activeModeMeta.placeholderFr;
 
   return (
     <>
-      {/* Bouton flottant permanent en bas de l'écran */}
       <div
         dir={isRtl ? "rtl" : "ltr"}
         className={`fixed bottom-5 z-[65] ${isRtl ? "left-5" : "right-5"}`}
@@ -333,15 +347,18 @@ export default function FloatingAiStudio({
             {open
               ? isRtl
                 ? "إخفاء Studio IA"
+                : locale === "en"
+                ? "Hide AI Studio"
                 : "Réduire Studio IA"
               : isRtl
               ? "Studio IA · كل المواد"
+              : locale === "en"
+              ? "AI Studio · All Subjects"
               : "Studio IA · Toutes matières"}
           </span>
         </button>
       </div>
 
-      {/* Panneau latéral permanent (Slide-over) */}
       {open && (
         <div
           dir={isRtl ? "rtl" : "ltr"}
@@ -349,15 +366,20 @@ export default function FloatingAiStudio({
             isRtl ? "left-4 sm:left-5" : "right-4 sm:right-5"
           }`}
         >
-          {/* En-tête Studio */}
           <div className="flex items-center justify-between border-b border-[#C49A45]/25 bg-gradient-to-r from-[#0B192C] via-[#102742] to-[#0F4C4A] px-5 py-3.5">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5EEAD4]">
-                {isRtl ? "متاح دائماً · كل المواد" : "Studio IA Polyvalent · Streaming"}
+                {isRtl
+                  ? "متاح دائماً · كل المواد"
+                  : locale === "en"
+                  ? "Always Available · Streaming"
+                  : "Studio IA Polyvalent · Streaming"}
               </p>
               <h3 className="text-sm font-semibold text-[#F3D689]">
                 {isRtl
                   ? "ملخصات، اختبارات، منهجية ومدرب ذكي"
+                  : locale === "en"
+                  ? "Study Sheets, Quizzes, Method & Coach"
                   : "Fiches de révision, Quiz, Méthode & Coach"}
               </h3>
             </div>
@@ -367,7 +389,7 @@ export default function FloatingAiStudio({
                 onClick={startNew}
                 className="rounded-lg border border-[#5EEAD4]/35 bg-[#0F766E]/25 px-2.5 py-1 text-[11px] font-semibold text-[#5EEAD4] hover:bg-[#0F766E]/45"
               >
-                {isRtl ? "+ جديد" : "+ Nouveau"}
+                {isRtl ? "+ جديد" : locale === "en" ? "+ New" : "+ Nouveau"}
               </button>
               <button
                 type="button"
@@ -379,7 +401,6 @@ export default function FloatingAiStudio({
             </div>
           </div>
 
-          {/* Barre des 4 tâches IA */}
           <div className="grid grid-cols-4 gap-1.5 border-b border-[#C49A45]/20 bg-[#081525] p-2.5">
             {MODES.map((m) => (
               <button
@@ -392,12 +413,15 @@ export default function FloatingAiStudio({
                     : "bg-[#10243C] text-[#FAF7F0]/75 hover:text-[#FAF7F0]"
                 }`}
               >
-                {isRtl ? m.labelAr : m.labelFr}
+                {locale === "ar"
+                  ? m.labelAr
+                  : locale === "en"
+                  ? m.labelEn
+                  : m.labelFr}
               </button>
             ))}
           </div>
 
-          {/* Sélecteur Toutes Matières + Niveau */}
           <div className="flex flex-wrap items-center gap-2 border-b border-[#C49A45]/20 bg-[#0B192C] px-4 py-2.5 text-xs">
             <select
               value={subjectId}
@@ -443,11 +467,10 @@ export default function FloatingAiStudio({
             )}
           </div>
 
-          {/* Historique rapide élève */}
           {profile.role === "student" && pastSessions.length > 0 && (
             <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[#C49A45]/15 bg-[#091728] px-4 py-1.5 text-[10px]">
               <span className="shrink-0 text-[#FAF7F0]/50">
-                {isRtl ? "سابقاً :" : "Récents :"}
+                {isRtl ? "سابقاً :" : locale === "en" ? "Recent:" : "Récents :"}
               </span>
               {pastSessions.map((s) => (
                 <button
@@ -470,28 +493,15 @@ export default function FloatingAiStudio({
             </div>
           )}
 
-          {/* Fil de conversation temps réel */}
           <div className="flex-1 space-y-3 overflow-y-auto bg-[#071220] p-4 text-xs">
             {messages.length === 0 ? (
-              <div className="space-y-3 py-4 text-center">
-                <p className="text-xs leading-relaxed text-[#FAF7F0]/75">
-                  {isRtl
-                    ? `اختر مادة من بين 10 مواد ثم اطلب ملخصاً، اختباراً، خطة مراجعة أو توجيهاً خطوة بخطوة.`
-                    : `Sélectionne n'importe quelle matière parmi les 10 du programme pour générer une fiche de révision, un mini-quiz, une méthode ou te faire guider.`}
-                </p>
-                <div className="flex flex-col gap-2">
-                  {quickActions.map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      onClick={() => sendPrompt(q)}
-                      className="rounded-xl border border-[#14B8A6]/35 bg-[#0F2C3D]/70 px-3.5 py-2.5 text-left text-[11px] text-[#5EEAD4] transition-colors hover:bg-[#0F766E]/35"
-                    >
-                      ✦ {q}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <p className="py-6 text-center text-xs leading-relaxed text-[#FAF7F0]/75">
+                {isRtl
+                  ? "انقر على أي وحدة من المنهاج الرسمي أو اكتب طلبك هنا لإنشاء ملخص، اختبار أو جلسة تدريب."
+                  : locale === "en"
+                  ? "Click any chapter in your MEN syllabus or ask here to generate a study sheet, Bac quiz, or Socratic coaching."
+                  : "Clique sur n’importe quel chapitre du programme officiel ou écris ta demande ici pour générer une fiche, un quiz Bac ou un guidage."}
+              </p>
             ) : (
               messages.map((m, idx) => (
                 <div
@@ -510,7 +520,6 @@ export default function FloatingAiStudio({
                     {m.content || (streaming ? "…" : "")}
                   </div>
 
-                  {/* Boutons Copier & Imprimer/PDF sur chaque réponse IA */}
                   {m.role === "assistant" && m.content.length > 20 && !streaming && (
                     <div className="mt-1.5 flex items-center gap-2 px-1">
                       <button
@@ -524,6 +533,8 @@ export default function FloatingAiStudio({
                             : "✓ Copié"
                           : isRtl
                           ? "نسخ"
+                          : locale === "en"
+                          ? "Copy"
                           : "Copier"}
                       </button>
                       <button
@@ -536,7 +547,7 @@ export default function FloatingAiStudio({
                         }
                         className="rounded-md border border-[#5EEAD4]/35 px-2 py-0.5 text-[10px] text-[#5EEAD4] hover:bg-[#0F766E]/30"
                       >
-                        {isRtl ? "طباعة / PDF" : "Imprimer / PDF"}
+                        {isRtl ? "طباعة / PDF" : locale === "en" ? "Print / PDF" : "Imprimer / PDF"}
                       </button>
                     </div>
                   )}
@@ -552,7 +563,6 @@ export default function FloatingAiStudio({
             </div>
           )}
 
-          {/* Zone de saisie */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -565,11 +575,7 @@ export default function FloatingAiStudio({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={streaming}
-              placeholder={
-                isRtl
-                  ? activeModeMeta.placeholderAr
-                  : activeModeMeta.placeholderFr
-              }
+              placeholder={placeholderText}
               className="flex-1 rounded-xl border border-[#C49A45]/35 bg-[#071220] px-3.5 py-2.5 text-xs text-[#FAF7F0] placeholder:text-[#FAF7F0]/45 focus:border-[#5EEAD4] focus:outline-none"
             />
             <button
@@ -577,7 +583,7 @@ export default function FloatingAiStudio({
               disabled={streaming || !input.trim()}
               className="rounded-xl bg-gradient-to-r from-[#C49A45] to-[#E2BC6B] px-4 py-2.5 text-xs font-semibold text-[#0B192C] disabled:opacity-50"
             >
-              {streaming ? "…" : isRtl ? "إرسال" : "Lancer"}
+              {streaming ? "…" : isRtl ? "إرسال" : locale === "en" ? "Send" : "Lancer"}
             </button>
           </form>
         </div>

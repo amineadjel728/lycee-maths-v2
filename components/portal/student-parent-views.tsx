@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import SubjectsHub from "@/components/portal/subjects-hub";
+import StudentExcellenceHub from "@/components/portal/student-excellence-hub";
+
 
 
 
@@ -595,7 +596,12 @@ export function StudentView({
         </section>
       </div>
 
-<SubjectsHub locale={locale} />
+<StudentExcellenceHub
+  profileId={profile.id}
+  studentName={profile.full_name}
+  locale={locale}
+/>
+
 
       {/* Section 3 : Carnet d'erreurs STRICTEMENT PRIVÉ + Fil Q&A Classe */}
       <div className="grid gap-6 lg:grid-cols-12">

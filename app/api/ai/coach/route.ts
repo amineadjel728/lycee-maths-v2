@@ -133,7 +133,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const locale = body.locale === "ar" ? "ar" : "fr";
+    const locale =
+      body.locale === "en" ? "en" : body.locale === "fr" ? "fr" : "ar";
+
     const mode: AiMode =
       body.mode && VALID_MODES.has(body.mode as AiMode)
         ? (body.mode as AiMode)
@@ -203,7 +205,7 @@ export async function POST(request: Request) {
       `Matière ciblée : ${subjectName} | Niveau : ${level}.`,
       `Rôle de l'utilisateur : ${profile.role}.`,
       `Langue : réponds dans la langue du message de l'utilisateur (français ou arabe). Interface actuelle : ${
-        locale === "ar" ? "arabe" : "français"
+        locale === "ar" ? "arabe" : locale === "en" ? "anglais" : "français"
       }.`,
       buildModeInstructions(mode, profile.role),
       teacherGuardrails
